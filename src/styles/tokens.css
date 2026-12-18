@@ -1,0 +1,36 @@
+/* Hallmark · genre: modern-minimal · theme: Paper Grid · posture: warm-paper ink · v2.0.0 */
+@theme static {
+  --color-paper: #F7F6F2;
+  --color-paper-2: #FDFCFA;
+  --color-paper-3: #EFECE5;
+  --color-ink: #121210;
+  --color-ink-2: #52504A;
+  --color-ink-3: #76736A;
+  --color-rule: #DFDDD5;
+  --color-rule-2: #C7C4BA;
+  --color-grid-minor: rgba(18, 18, 16, 0.05);
+  --color-grid-major: rgba(18, 18, 16, 0.095);
+  --color-accent: #E63B2E;
+  --color-accent-2: #C62E22;
+  --color-cobalt: #1D4ED8;
+  --color-sun: #F4C430;
+  --color-ok: #15803D;
+
+  --font-bubble: "Rubik Bubbles", system-ui, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.5rem;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+}
