@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <defs>
+    <pattern id="risoDots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.2" fill="#0E5A5A" opacity="0.22" />
+    </pattern>
+    <pattern id="coralDots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="2.1" fill="#F05438" opacity="0.28" />
+    </pattern>
+  </defs>
+
+  <rect width="900" height="1200" fill="#F5EFE2" />
+  <rect x="48" y="48" width="804" height="1104" fill="#EFE7D4" stroke="#0E5A5A" stroke-width="3" />
+
+  <!-- Two-ink misregistered Risograph circles -->
+  <circle cx="474" cy="452" r="230" fill="#F05438" opacity="0.86" />
+  <circle cx="446" cy="434" r="230" fill="#0E5A5A" opacity="0.72" />
+  <circle cx="446" cy="434" r="210" fill="url(#coralDots)" />
+
+  <!-- Concentric river soundwaves -->
+  <g fill="none" stroke="#F5EFE2" stroke-width="10">
+    <path d="M120 710 Q300 640 450 710 T780 710" />
+    <path d="M120 770 Q300 700 450 770 T780 770" />
+    <path d="M120 830 Q300 760 450 830 T780 830" />
+  </g>
+  <g fill="none" stroke="#0E5A5A" stroke-width="14">
+    <path d="M96 730 Q280 660 450 730 T804 730" />
+    <path d="M96 792 Q280 722 450 792 T804 792" />
+    <path d="M96 854 Q280 784 450 854 T804 854" />
+    <path d="M96 916 Q280 846 450 916 T804 916" />
+  </g>
+  <rect x="48" y="48" width="804" height="1104" fill="url(#risoDots)" />
+
+  <!-- Risograph overprint header -->
+  <text x="86" y="158" font-family="Impact, 'Arial Black', sans-serif" font-size="94" fill="#0E5A5A" letter-spacing="2">RIVER SOUNDS</text>
+  <text x="90" y="162" font-family="Impact, 'Arial Black', sans-serif" font-size="94" fill="#F05438" opacity="0.72" letter-spacing="2">RIVER SOUNDS</text>
+
+  <text x="88" y="1028" font-family="'Courier New', monospace" font-size="26" font-weight="700" fill="#0E5A5A">SOY INK TWO-DRUM RISOGRAPH</text>
+  <text x="88" y="1072" font-family="'Courier New', monospace" font-size="22" font-weight="700" fill="#F05438">LATE SUMMER FESTIVAL / OUTDOOR STAGE</text>
+  <text x="810" y="1072" font-family="Impact, 'Arial Black', sans-serif" font-size="38" text-anchor="end" fill="#0E5A5A">ED. 200</text>
+</svg>

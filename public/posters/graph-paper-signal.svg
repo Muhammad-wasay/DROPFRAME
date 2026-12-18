@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <defs>
+    <pattern id="paperSquare" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#121210" stroke-width="1" opacity="0.12" />
+    </pattern>
+  </defs>
+
+  <rect width="900" height="1200" fill="#FAF8F4" />
+  <rect width="900" height="1200" fill="url(#paperSquare)" />
+
+  <!-- Bold Cobalt and Yellow architectural strip cutouts -->
+  <polygon points="108,340 792,260 792,760 108,840" fill="#1D4ED8" />
+  <circle cx="560" cy="540" r="190" fill="#F4C430" />
+  <polygon points="240,680 680,380 740,680" fill="#121210" />
+  <rect x="108" y="880" width="310" height="72" fill="#E63B2E" />
+
+  <!-- Crisp Editorial Typography -->
+  <text x="72" y="128" font-family="'Courier New', monospace" font-size="22" font-weight="700" fill="#121210">STUDIO SPECIFICATION / FIG. 07</text>
+  <text x="72" y="218" font-family="Impact, 'Arial Black', sans-serif" font-size="112" fill="#121210" letter-spacing="2">MAKE IT REAL</text>
+  <text x="132" y="928" font-family="Impact, 'Arial Black', sans-serif" font-size="42" fill="#FFFFFF" letter-spacing="2">BLUEPRINT 07</text>
+
+  <text x="72" y="1096" font-family="'Courier New', monospace" font-size="22" font-weight="700" fill="#121210">GRID COORDINATE 28MM / ARCHIVAL CUT</text>
+  <text x="828" y="1096" font-family="Impact, 'Arial Black', sans-serif" font-size="42" text-anchor="end" fill="#1D4ED8">DF / 26</text>
+</svg>

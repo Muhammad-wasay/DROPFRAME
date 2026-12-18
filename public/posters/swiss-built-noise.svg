@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <rect width="900" height="1200" fill="#F3F2EE" />
+  <!-- Subtle flowing paper grain ribbons in pale ink wash -->
+  <path d="M-40 310 Q280 210 540 120 T960 40" fill="none" stroke="#E4E2DC" stroke-width="58" stroke-linecap="round" />
+  <path d="M-40 930 Q320 820 560 720 T940 520" fill="none" stroke="#E6E4DE" stroke-width="46" stroke-linecap="round" />
+  <circle cx="520" cy="1090" r="24" fill="#E4E2DC" />
+
+  <!-- Top left manifesto micro lines -->
+  <text x="72" y="72" font-family="'Courier New', monospace" font-size="18" font-weight="700" fill="#121210">STAY LOUD</text>
+  <text x="72" y="96" font-family="'Courier New', monospace" font-size="18" font-weight="700" fill="#121210">STAY SHARP</text>
+  <text x="72" y="120" font-family="'Courier New', monospace" font-size="18" font-weight="700" fill="#121210">STAY UNFINISHED</text>
+  <line x1="72" y1="138" x2="828" y2="138" stroke="#121210" stroke-width="4" />
+
+  <!-- Top right manifesto headline -->
+  <text x="640" y="218" font-family="Impact, 'Arial Black', sans-serif" font-size="40" fill="#121210" letter-spacing="1">THE GOAL IS</text>
+  <text x="640" y="256" font-family="Impact, 'Arial Black', sans-serif" font-size="40" fill="#121210" letter-spacing="1">TO LEAVE A</text>
+  <text x="640" y="294" font-family="Impact, 'Arial Black', sans-serif" font-size="40" fill="#121210" letter-spacing="1">MARK</text>
+
+  <!-- Vertical margin captions -->
+  <text transform="translate(54 220) rotate(90)" font-family="'Courier New', monospace" font-size="20" font-weight="700" fill="#121210">LET THEM SEE THE FINISHED THING.</text>
+  <text transform="translate(64 760) rotate(90)" font-family="Georgia, serif" font-size="18" fill="#52504A">Because the goal is not to fit in.</text>
+
+  <!-- Right side vertical GOOD letters -->
+  <text x="820" y="450" font-family="Impact, 'Arial Black', sans-serif" font-size="58" text-anchor="middle" fill="#121210">G</text>
+  <text x="820" y="514" font-family="Impact, 'Arial Black', sans-serif" font-size="58" text-anchor="middle" fill="#121210">O</text>
+  <text x="820" y="578" font-family="Impact, 'Arial Black', sans-serif" font-size="58" text-anchor="middle" fill="#121210">O</text>
+  <text x="820" y="642" font-family="Impact, 'Arial Black', sans-serif" font-size="58" text-anchor="middle" fill="#121210">D</text>
+
+  <!-- Center Hero Swiss Block -->
+  <text x="195" y="470" font-family="Impact, 'Arial Black', sans-serif" font-size="168" fill="#121210" letter-spacing="4">BUILT</text>
+  <rect x="200" y="486" width="280" height="84" fill="#F2BE1A" />
+  <text x="410" y="550" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="68" text-anchor="middle" fill="#121210">from The</text>
+  <text x="195" y="758" font-family="Impact, 'Arial Black', sans-serif" font-size="242" fill="#121210" letter-spacing="2">NOISE</text>
+
+  <!-- Side small copy -->
+  <text x="615" y="492" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#121210">Make mistakes.</text>
+  <text x="615" y="516" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#121210">Make moves.</text>
+  <text x="615" y="540" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#121210">Build something</text>
+  <text x="615" y="564" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#121210">new today.</text>
+
+  <!-- Under noise lines -->
+  <text x="204" y="805" font-family="Arial, sans-serif" font-weight="600" font-size="18" fill="#121210">Nobody heard the first idea.</text>
+  <text x="204" y="830" font-family="Arial, sans-serif" font-weight="600" font-size="18" fill="#121210">Nobody saw the late nights.</text>
+
+  <!-- Bottom left stack -->
+  <line x1="48" y1="980" x2="48" y2="1142" stroke="#121210" stroke-width="4" />
+  <text x="72" y="1032" font-family="Impact, 'Arial Black', sans-serif" font-size="36" fill="#121210">TAKE THE DOUBT.</text>
+  <text x="72" y="1076" font-family="Impact, 'Arial Black', sans-serif" font-size="36" fill="#121210">TAKE THE PRESSURE.</text>
+  <text x="72" y="1120" font-family="Impact, 'Arial Black', sans-serif" font-size="36" fill="#121210">TURN IT INTO FUEL.</text>
+
+  <!-- Bottom right bracket box -->
+  <path d="M625 896 H605 V1052 H625" fill="none" stroke="#121210" stroke-width="4" />
+  <path d="M825 896 H845 V1052 H825" fill="none" stroke="#121210" stroke-width="4" />
+  <text x="725" y="942" font-family="Arial, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#121210">DO NOT CHASE</text>
+  <text x="725" y="980" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="30" text-anchor="middle" fill="#121210">The CROWD</text>
+  <text x="725" y="1024" font-family="Impact, 'Arial Black', sans-serif" font-size="30" text-anchor="middle" fill="#F2BE1A">OWN LANE</text>
+</svg>

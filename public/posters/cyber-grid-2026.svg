@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <defs>
+    <pattern id="cyberGrid" width="45" height="45" patternUnits="userSpaceOnUse">
+      <path d="M 45 0 L 0 0 0 45" fill="none" stroke="#60A5FA" stroke-width="1" opacity="0.35" />
+    </pattern>
+  </defs>
+
+  <rect width="900" height="1200" fill="#1738B8" />
+  <rect width="900" height="1200" fill="url(#cyberGrid)" />
+
+  <!-- Outer retro window border -->
+  <rect x="44" y="44" width="812" height="1112" fill="none" stroke="#D9F99D" stroke-width="4" />
+  <rect x="44" y="44" width="812" height="64" fill="#D9F99D" />
+  <text x="72" y="86" font-family="'Courier New', monospace" font-size="26" font-weight="700" fill="#1738B8">SYS://NEXT_WAVE.2026</text>
+  <rect x="780" y="60" width="32" height="32" fill="#1738B8" />
+  <rect x="732" y="60" width="32" height="32" fill="#1738B8" />
+
+  <!-- Big cyber wireframe globe -->
+  <g stroke="#FFFFFF" stroke-width="4" fill="none" transform="translate(450 560)">
+    <circle r="240" />
+    <ellipse rx="115" ry="240" />
+    <ellipse rx="240" ry="95" />
+    <line x1="-240" y1="0" x2="240" y2="0" />
+    <line x1="0" y1="-240" x2="0" y2="240" />
+  </g>
+
+  <!-- Four-point chrome/lime pixel starbursts -->
+  <polygon points="180,310 198,358 246,376 198,394 180,442 162,394 114,376 162,358" fill="#D9F99D" />
+  <polygon points="735,760 749,796 785,810 749,824 735,860 721,824 685,810 721,796" fill="#D9F99D" />
+
+  <text x="78" y="246" font-family="Impact, 'Arial Black', sans-serif" font-size="136" fill="#FFFFFF" letter-spacing="3">NEXT WAVE</text>
+  <text x="78" y="968" font-family="'Courier New', monospace" font-size="38" font-weight="700" fill="#D9F99D">DIGITAL IDENTITY / PIXEL SYSTEM</text>
+  <text x="78" y="1088" font-family="Impact, 'Arial Black', sans-serif" font-size="96" fill="#D9F99D">2026</text>
+  <text x="818" y="1088" font-family="'Courier New', monospace" font-size="24" text-anchor="end" fill="#FFFFFF">BUILD.02 / LIVE</text>
+</svg>

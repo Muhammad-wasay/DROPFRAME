@@ -25,8 +25,17 @@ import {
   getPosterStyle,
 } from "../lib/posterStyles";
 
+export interface StudioSeed {
+  styleId: PosterStyleId;
+  imageSrc?: string;
+  headline?: string;
+  subline?: string;
+  stamp?: string;
+  disableOverlayByDefault?: boolean;
+}
+
 interface StudioPageProps {
-  initialStyleId: PosterStyleId;
+  seed: StudioSeed;
   onBackHome: () => void;
   onSavePoster: (payload: {
     styleId: PosterStyleId;
@@ -39,22 +48,31 @@ interface StudioPageProps {
 const ASPECTS: PosterAspect[] = ["4:5", "2:3", "1:1"];
 
 export function StudioPage({
-  initialStyleId,
+  seed,
   onBackHome,
   onSavePoster,
 }: StudioPageProps) {
-  const [styleId, setStyleId] = useState<PosterStyleId>(initialStyleId);
+  const [styleId, setStyleId] = useState<PosterStyleId>(seed.styleId);
   const activeStyle = getPosterStyle(styleId);
 
-  const [copy, setCopy] = useState<PosterCopyState>(activeStyle.defaultCopy);
+  const [copy, setCopy] = useState<PosterCopyState>(() => ({
+    ...getPosterStyle(seed.styleId).defaultCopy,
+    ...(seed.headline ? { headline: seed.headline } : {}),
+    ...(seed.subline ? { subline: seed.subline } : {}),
+    ...(seed.stamp ? { stamp: seed.stamp } : {}),
+  }));
   const [aspect, setAspect] = useState<PosterAspect>("4:5");
   const [accentHex, setAccentHex] = useState<string>(activeStyle.swatches[0]);
   const [grainAmount, setGrainAmount] = useState<number>(18);
-  const [showTypography, setShowTypography] = useState<boolean>(true);
+  const [showTypography, setShowTypography] = useState<boolean>(
+    !seed.disableOverlayByDefault
+  );
 
-  const [customImageSrc, setCustomImageSrc] = useState<string | null>(null);
+  const [customImageSrc, setCustomImageSrc] = useState<string | null>(
+    seed.imageSrc ?? null
+  );
   const [sourceKind, setSourceKind] = useState<"sample" | "upload" | "ai">(
-    "sample"
+    seed.imageSrc ? "upload" : "sample"
   );
   const [sourceTab, setSourceTab] = useState<"upload" | "ai">("upload");
 
@@ -72,17 +90,26 @@ export function StudioPage({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setStyleId(initialStyleId);
-    const next = getPosterStyle(initialStyleId);
-    setCopy(next.defaultCopy);
+    const next = getPosterStyle(seed.styleId);
+    setStyleId(seed.styleId);
+    setCopy({
+      ...next.defaultCopy,
+      ...(seed.headline ? { headline: seed.headline } : {}),
+      ...(seed.subline ? { subline: seed.subline } : {}),
+      ...(seed.stamp ? { stamp: seed.stamp } : {}),
+    });
     setAccentHex(next.swatches[0]);
-  }, [initialStyleId]);
+    setCustomImageSrc(seed.imageSrc ?? null);
+    setSourceKind(seed.imageSrc ? "upload" : "sample");
+    setShowTypography(!seed.disableOverlayByDefault);
+  }, [seed]);
 
   const handleSelectStyle = (nextId: PosterStyleId) => {
     const next = getPosterStyle(nextId);
     setStyleId(nextId);
     setCopy(next.defaultCopy);
     setAccentHex(next.swatches[0]);
+    setShowTypography(true);
     setAiNotice(null);
   };
 
@@ -103,6 +130,7 @@ export function StudioPage({
   const handleResetToSample = () => {
     setCustomImageSrc(null);
     setSourceKind("sample");
+    setShowTypography(true);
     setAiNotice(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -165,7 +193,7 @@ export function StudioPage({
   const effectiveImageSrc = customImageSrc ?? activeStyle.sampleImage;
   const sourceBadgeLabel =
     sourceKind === "upload"
-      ? "Uploaded photo"
+      ? "Selected artwork"
       : sourceKind === "ai"
       ? "AI artwork"
       : "Curated sample";
@@ -173,7 +201,7 @@ export function StudioPage({
   return (
     <main className="pb-20">
       {/* Studio Action Bar */}
-      <div className="border-b border-rule bg-paper-2/90">
+      <div className="border-b border-rule bg-paper-2">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
@@ -182,14 +210,12 @@ export function StudioPage({
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-rule-2 bg-paper px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-paper-3 whitespace-nowrap"
             >
               <ArrowLeft className="h-4 w-4" />
-              Explore
+              Archive
             </button>
             <div className="h-5 w-px bg-rule" aria-hidden="true" />
-            <div>
-              <h1 className="text-base font-bold text-ink sm:text-lg">
-                {activeStyle.name}
-              </h1>
-            </div>
+            <h1 className="text-base font-bold text-ink sm:text-lg">
+              {activeStyle.name}
+            </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -267,7 +293,7 @@ export function StudioPage({
                     className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-ink-2 hover:text-ink whitespace-nowrap"
                   >
                     <ImagePlus className="h-3.5 w-3.5" />
-                    Use sample art
+                    Use blueprint sample
                   </button>
                 ) : null}
                 <button
@@ -319,7 +345,7 @@ export function StudioPage({
             </div>
           </div>
 
-          {/* Card 2: Artwork Source (Upload Photo or AI Generate) */}
+          {/* Card 2: Artwork Source */}
           <div className="rounded-lg border border-rule bg-paper-2 p-6 shadow-2xs">
             <h2 className="text-base font-bold text-ink">Artwork Source</h2>
 
@@ -453,8 +479,7 @@ export function StudioPage({
                         <code className="font-mono text-ink">
                           worker/cloudflare-flux-worker.js
                         </code>{" "}
-                        on Cloudflare free tier (200+ FLUX images per day) and
-                        paste your Worker URL here.
+                        on Cloudflare free tier and paste your Worker URL here.
                       </p>
                       <div className="flex gap-2">
                         <input

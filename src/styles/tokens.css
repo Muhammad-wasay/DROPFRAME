@@ -16,6 +16,22 @@
   --color-sun: #F4C430;
   --color-ok: #15803D;
 
+  --color-riso-teal: #0E5A5A;
+  --color-riso-coral: #F05438;
+  --color-acid: #E9F536;
+  --color-olive: #9CB32E;
+  --color-charcoal: #181816;
+  --color-warm-stone: #E9E2D4;
+  --color-pop-pink: #EC4899;
+  --color-warhol-cyan: #22D3EE;
+  --color-warhol-magenta: #F43F5E;
+  --color-scrim-dark: rgba(18, 18, 16, 0.72);
+  --color-scrim-ink: rgba(18, 18, 16, 0.88);
+  --color-prism-red: rgba(230, 59, 46, 0.36);
+  --color-prism-cobalt: rgba(29, 78, 216, 0.42);
+  --color-riso-overlay: rgba(14, 90, 90, 0.45);
+  --color-scrim-olive: rgba(156, 179, 46, 0.82);
+
   --font-bubble: "Rubik Bubbles", system-ui, sans-serif;
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Space Grotesk", system-ui, sans-serif;

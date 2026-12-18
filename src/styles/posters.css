@@ -1,0 +1,61 @@
+/* Hallmark · genre: modern-minimal · theme: Paper Grid · posture: warm-paper ink · v2.0.0 */
+.specimen-display {
+  font-family: var(--font-display);
+}
+
+.specimen-mono {
+  font-family: var(--font-mono);
+}
+
+.specimen-xerox {
+  filter: grayscale(100%) contrast(155%) brightness(96%);
+}
+
+.specimen-riso-img {
+  filter: grayscale(100%) contrast(135%);
+  mix-blend-mode: multiply;
+}
+
+.specimen-invert {
+  filter: grayscale(100%) invert(94%) contrast(130%);
+}
+
+.specimen-warhol-a {
+  filter: hue-rotate(15deg) saturate(190%) contrast(120%);
+}
+
+.specimen-warhol-b {
+  filter: hue-rotate(115deg) saturate(210%) contrast(125%);
+}
+
+.specimen-warhol-c {
+  filter: hue-rotate(210deg) saturate(200%) contrast(120%);
+}
+
+.specimen-warhol-d {
+  filter: hue-rotate(300deg) saturate(195%) contrast(125%);
+}
+
+.specimen-prism-red {
+  background-color: var(--color-prism-red);
+}
+
+.specimen-prism-cobalt {
+  background-color: var(--color-prism-cobalt);
+}
+
+.specimen-riso-wash {
+  background-color: var(--color-riso-overlay);
+}
+
+.specimen-scrim-dark {
+  background-color: var(--color-scrim-dark);
+}
+
+.specimen-scrim-ink {
+  background-color: var(--color-scrim-ink);
+}
+
+.specimen-scrim-olive {
+  background-color: var(--color-scrim-olive);
+}

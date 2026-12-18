@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <rect width="900" height="1200" fill="#F7F5F0" />
+  <rect x="52" y="52" width="796" height="1096" fill="none" stroke="#121210" stroke-width="3" />
+
+  <text x="86" y="118" font-family="'Courier New', monospace" font-size="22" font-weight="700" fill="#121210">SERIES 04 / KINETIC TYPE</text>
+  <text x="814" y="118" font-family="'Courier New', monospace" font-size="22" font-weight="700" text-anchor="end" fill="#E63B2E">STAY CURIOUS</text>
+  <line x1="52" y1="148" x2="848" y2="148" stroke="#121210" stroke-width="3" />
+
+  <!-- Rhythmic staggered kinetic repeat -->
+  <text x="84" y="318" font-family="Impact, 'Arial Black', sans-serif" font-size="168" fill="#121210">MOTION</text>
+  <text x="164" y="478" font-family="Impact, 'Arial Black', sans-serif" font-size="168" fill="#E63B2E">MOTION</text>
+  <text x="84" y="638" font-family="Impact, 'Arial Black', sans-serif" font-size="168" fill="none" stroke="#121210" stroke-width="5">MOTION</text>
+  <text x="234" y="798" font-family="Impact, 'Arial Black', sans-serif" font-size="168" fill="#121210">MOTION</text>
+
+  <line x1="52" y1="880" x2="848" y2="880" stroke="#121210" stroke-width="3" />
+  <circle cx="776" cy="964" r="56" fill="#E63B2E" />
+  <text x="86" y="968" font-family="Impact, 'Arial Black', sans-serif" font-size="56" fill="#121210">KEEP MOVING FORWARD</text>
+  <text x="86" y="1028" font-family="'Courier New', monospace" font-size="22" fill="#52504A">WEIGHT / RHYTHM / CONTRAST / REPETITION</text>
+  <text x="86" y="1098" font-family="'Courier New', monospace" font-size="20" font-weight="700" fill="#121210">DROPFRAME ARCHIVE SPECIMEN</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <rect width="900" height="1200" fill="#F2EFE7" />
+
+  <!-- Overlapping translucent Swiss vinyl discs -->
+  <circle cx="380" cy="490" r="245" fill="#141412" />
+  <circle cx="540" cy="610" r="245" fill="#E63B2E" opacity="0.86" />
+  <circle cx="380" cy="490" r="185" fill="none" stroke="#F2EFE7" stroke-width="2" opacity="0.3" />
+  <circle cx="380" cy="490" r="125" fill="none" stroke="#F2EFE7" stroke-width="2" opacity="0.3" />
+  <circle cx="540" cy="610" r="185" fill="none" stroke="#F2EFE7" stroke-width="2" opacity="0.4" />
+  <circle cx="540" cy="610" r="64" fill="#F2EFE7" />
+
+  <!-- Asymmetric Swiss top typography -->
+  <text x="68" y="128" font-family="Impact, 'Arial Black', sans-serif" font-size="88" fill="#141412" letter-spacing="2">VINYL</text>
+  <text x="68" y="208" font-family="Impact, 'Arial Black', sans-serif" font-size="88" fill="#E63B2E" letter-spacing="2">ARCHIVE 08</text>
+  <line x1="68" y1="234" x2="832" y2="234" stroke="#141412" stroke-width="3" />
+
+  <!-- Bottom crisp Swiss column grid -->
+  <line x1="68" y1="958" x2="832" y2="958" stroke="#141412" stroke-width="3" />
+  <text x="68" y="1012" font-family="'Courier New', monospace" font-size="22" font-weight="700" fill="#141412">TONHALLE BASEL / NIGHT SESSION</text>
+  <text x="68" y="1048" font-family="Arial, sans-serif" font-size="20" fill="#52504A">STEREO PRESSING / ANALOG GROOVE</text>
+  <text x="832" y="1012" font-family="Impact, 'Arial Black', sans-serif" font-size="48" text-anchor="end" fill="#141412">45 RPM</text>
+  <text x="68" y="1116" font-family="'Courier New', monospace" font-size="18" fill="#52504A">NO. 08 / 1962 REISSUE TRIBUTE</text>
+</svg>

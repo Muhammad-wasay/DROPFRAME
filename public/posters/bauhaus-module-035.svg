@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200">
+  <rect width="900" height="1200" fill="#F4EFE4" />
+  <!-- Hairline Bauhaus grid lines -->
+  <g stroke="#CFC8B8" stroke-width="1.5">
+    <line x1="150" y1="0" x2="150" y2="1200" />
+    <line x1="450" y1="0" x2="450" y2="1200" />
+    <line x1="750" y1="0" x2="750" y2="1200" />
+    <line x1="0" y1="240" x2="900" y2="240" />
+    <line x1="0" y1="600" x2="900" y2="600" />
+    <line x1="0" y1="960" x2="900" y2="960" />
+  </g>
+
+  <!-- Large charcoal half-circle -->
+  <path d="M150 240 A300 300 0 0 1 750 240 Z" fill="#141412" />
+  <!-- Lower matte obsidian circle & vermilion architectural square -->
+  <rect x="450" y="600" width="300" height="360" fill="#E63B2E" />
+  <circle cx="450" cy="600" r="175" fill="#141412" />
+  <circle cx="450" cy="600" r="72" fill="#F4EFE4" />
+  <rect x="150" y="840" width="120" height="120" fill="#F2BE1A" />
+
+  <!-- Registration crosshairs -->
+  <g stroke="#141412" stroke-width="3">
+    <line x1="130" y1="240" x2="170" y2="240" />
+    <line x1="150" y1="220" x2="150" y2="260" />
+    <line x1="730" y1="960" x2="770" y2="960" />
+    <line x1="750" y1="940" x2="750" y2="980" />
+  </g>
+
+  <!-- Top and bottom Swiss exhibition labels -->
+  <text x="64" y="88" font-family="Impact, 'Arial Black', sans-serif" font-size="64" fill="#141412" letter-spacing="2">MODULE 035</text>
+  <text x="64" y="122" font-family="'Courier New', monospace" font-size="22" font-weight="700" fill="#52504A">GEOMETRIC ARCHITECTURE STUDY / ZURICH ARCHIVE</text>
+
+  <text x="64" y="1064" font-family="'Courier New', monospace" font-size="24" font-weight="700" fill="#141412">SCALE 1:24 / GRID EDITION</text>
+  <text x="64" y="1102" font-family="'Courier New', monospace" font-size="20" fill="#52504A">BALANCE BETWEEN WEIGHT AND VOID</text>
+  <text x="836" y="1102" font-family="Impact, 'Arial Black', sans-serif" font-size="44" text-anchor="end" fill="#E63B2E">035</text>
+</svg>

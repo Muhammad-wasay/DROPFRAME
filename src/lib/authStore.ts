@@ -1,3 +1,4 @@
+import type { PosterCatalogItem } from "./posterCatalog";
 import type { PosterAspect, PosterStyleId } from "./posterStyles";
 
 export interface LocalUser {
@@ -18,6 +19,7 @@ export interface SavedPosterEntry {
 
 const USER_KEY = "dropframe_user";
 const LIBRARY_KEY = "dropframe_saved_posters";
+const CUSTOM_DESIGNS_KEY = "dropframe_custom_designs";
 
 export function getStoredUser(): LocalUser | null {
   if (typeof window === "undefined") return null;
@@ -74,7 +76,33 @@ export function savePosterToLibrary(
     try {
       window.localStorage.setItem(LIBRARY_KEY, JSON.stringify(updated));
     } catch {
-      // Ignore quota exceeded silently on large data URLs
+      // Ignore quota exceeded silently
+    }
+  }
+  return updated;
+}
+
+export function getCustomDesigns(): PosterCatalogItem[] {
+  if (typeof window === "undefined") return [];
+  const raw = window.localStorage.getItem(CUSTOM_DESIGNS_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PosterCatalogItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addCustomDesign(
+  item: PosterCatalogItem
+): PosterCatalogItem[] {
+  const updated = [item, ...getCustomDesigns()].slice(0, 24);
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(CUSTOM_DESIGNS_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore quota exceeded silently
     }
   }
   return updated;
