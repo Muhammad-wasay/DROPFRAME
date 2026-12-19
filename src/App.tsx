@@ -1,31 +1,65 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { AddDesignModal } from "./components/AddDesignModal";
 import { AuthModal, type AuthSubmitResult } from "./components/AuthModal";
 import { LoadingScreen } from "./components/LoadingScreen";
-import { type AppView, Navbar } from "./components/Navbar";
-import { PosterModal } from "./components/PosterModal";
+import { type AppView, Navbar, type SiteTheme } from "./components/Navbar";
 import {
   type LocalUser,
+  type PosterStarMap,
   type SavedPosterEntry,
   addCustomDesign,
+  deleteSavedPosterFromLibrary,
   getCustomDesigns,
+  getPosterStars,
   getSavedPosters,
   getStoredUser,
+  savePosterStars,
   savePosterToLibrary,
   signInLocalUser,
   signOutLocalUser,
+  togglePosterStarLocal,
 } from "./lib/authStore";
+import {
+  COMMUNITY_POSTERS,
+  getCreatorByHandle,
+  getCreatorPosters,
+  toPosterCatalogItem,
+} from "./lib/communityData";
+import {
+  IMPORTED_LIBRARY,
+  type LibraryPosterItem,
+  libraryCategoryToThemeId,
+} from "./lib/importedLibrary";
 import { POSTER_CATALOG, type PosterCatalogItem } from "./lib/posterCatalog";
 import {
   type PosterAspect,
   type PosterStyleId,
   getPosterStyle,
 } from "./lib/posterStyles";
+import type { ReferenceThemeId } from "./lib/referenceThemes";
 import { supabase } from "./lib/supabase";
-import { EditorPage, type EditorSeed } from "./pages/EditorPage";
-import { GeneratePage } from "./pages/GeneratePage";
+import type { EditorSeed } from "./pages/EditorPage";
 import { LandingPage } from "./pages/LandingPage";
+
+const CommunityPage = lazy(() =>
+  import("./pages/CommunityPage").then((m) => ({ default: m.CommunityPage }))
+);
+const EditorPage = lazy(() =>
+  import("./pages/EditorPage").then((m) => ({ default: m.EditorPage }))
+);
+const GeneratePage = lazy(() =>
+  import("./pages/GeneratePage").then((m) => ({ default: m.GeneratePage }))
+);
+const LibraryPage = lazy(() =>
+  import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage }))
+);
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage }))
+);
+const PosterModal = lazy(() =>
+  import("./components/PosterModal").then((m) => ({ default: m.PosterModal }))
+);
 
 interface SavedPosterRow {
   id: string;
@@ -66,30 +100,74 @@ function mapSavedPosterRow(row: SavedPosterRow): SavedPosterEntry {
   };
 }
 
-function readRoute(): { view: AppView; styleId: PosterStyleId } {
+function readRoute(): {
+  view: AppView;
+  styleId: PosterStyleId;
+  creatorHandle: string | null;
+} {
   if (typeof window === "undefined") {
-    return { view: "landing", styleId: "film-grain-action" };
+    return {
+      view: "landing",
+      styleId: "film-grain-action",
+      creatorHandle: null,
+    };
   }
   const params = new URLSearchParams(window.location.search);
   const styleId = getPosterStyle(params.get("style")).id;
-  if (window.location.pathname.endsWith("/generate")) {
-    return { view: "generate", styleId };
+  const path = window.location.pathname;
+  if (path.endsWith("/community") || path.endsWith("/designers")) {
+    return { view: "community", styleId, creatorHandle: null };
   }
-  if (
-    window.location.pathname.endsWith("/editor") ||
-    window.location.pathname.endsWith("/studio")
-  ) {
-    return { view: "editor", styleId };
+  const profileMatch = /\/profile\/@?([^/]+)$/.exec(path);
+  if (profileMatch && profileMatch[1]) {
+    return {
+      view: "profile",
+      styleId,
+      creatorHandle: decodeURIComponent(profileMatch[1]),
+    };
   }
-  return { view: "landing", styleId };
+  if (path.endsWith("/library")) {
+    return { view: "library", styleId, creatorHandle: null };
+  }
+  if (path.endsWith("/profile")) {
+    return { view: "profile", styleId, creatorHandle: null };
+  }
+  if (path.endsWith("/generate")) {
+    return { view: "generate", styleId, creatorHandle: null };
+  }
+  if (path.endsWith("/editor") || path.endsWith("/studio")) {
+    return { view: "editor", styleId, creatorHandle: null };
+  }
+  return { view: "landing", styleId, creatorHandle: null };
+}
+
+const THEME_STORAGE_KEY = "dropframe_site_theme";
+
+function readInitialTheme(): SiteTheme {
+  if (typeof window === "undefined") return "paper";
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return stored === "coffee" ? "coffee" : "paper";
 }
 
 export function App() {
   const initial = readRoute();
   const [view, setView] = useState<AppView>(initial.view);
+  const [viewedCreatorHandle, setViewedCreatorHandle] = useState<string | null>(
+    initial.creatorHandle
+  );
+  const [siteTheme, setSiteTheme] = useState<SiteTheme>(() => readInitialTheme());
   const [editorSeed, setEditorSeed] = useState<EditorSeed>({
     styleId: initial.styleId,
   });
+  const [generateSeed, setGenerateSeed] = useState<{
+    themeId?: ReferenceThemeId;
+    prompt?: string;
+  }>({});
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-df-theme", siteTheme);
+    window.localStorage.setItem(THEME_STORAGE_KEY, siteTheme);
+  }, [siteTheme]);
 
   const [user, setUser] = useState<LocalUser | null>(() =>
     supabase ? null : getStoredUser()
@@ -106,7 +184,63 @@ export function App() {
   const [savedPosters, setSavedPosters] = useState<SavedPosterEntry[]>(() =>
     getSavedPosters()
   );
-  void savedPosters;
+  const [starMap, setStarMap] = useState<PosterStarMap>(() => getPosterStars());
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/stars")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.ok || !data?.stars) return;
+        const remote = data.stars as Record<string, number>;
+        setStarMap((prev) => {
+          const merged: PosterStarMap = { ...prev };
+          for (const [id, count] of Object.entries(remote)) {
+            const safeCount = Math.max(0, Number(count) || 0);
+            merged[id] = {
+              count: safeCount,
+              starred: prev[id]?.starred ?? false,
+            };
+          }
+          savePosterStars(merged);
+          return merged;
+        });
+      })
+      .catch(() => {
+        // Offline / local fallback already loaded
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleStar = (id: string) => {
+    const { map, nextStarred } = togglePosterStarLocal(id);
+    setStarMap(map);
+    void fetch(`/api/posters/${encodeURIComponent(id)}/star`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ delta: nextStarred ? 1 : -1 }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.ok || typeof data.stars !== "number") return;
+        setStarMap((prev) => {
+          const updated: PosterStarMap = {
+            ...prev,
+            [id]: {
+              count: Math.max(0, data.stars),
+              starred: prev[id]?.starred ?? nextStarred,
+            },
+          };
+          savePosterStars(updated);
+          return updated;
+        });
+      })
+      .catch(() => {
+        // Local optimistic update remains persisted
+      });
+  };
 
   const [activePoster, setActivePoster] = useState<PosterCatalogItem | null>(
     null
@@ -181,6 +315,7 @@ export function App() {
     const onPopState = () => {
       const next = readRoute();
       setView(next.view);
+      setViewedCreatorHandle(next.creatorHandle);
       setEditorSeed({ styleId: next.styleId });
     };
     window.addEventListener("popstate", onPopState);
@@ -196,32 +331,59 @@ export function App() {
   };
 
   const navigateHome = () => {
+    setViewedCreatorHandle(null);
     window.history.pushState({}, "", "/");
     setView("landing");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const navigateSection = (sectionId: string) => {
-    if (view !== "landing") {
-      window.history.pushState({}, "", `/#${sectionId}`);
-      setView("landing");
-      window.setTimeout(() => {
-        document
-          .getElementById(sectionId)
-          ?.scrollIntoView({ behavior: "smooth" });
-      }, 60);
-    } else {
-      document
-        .getElementById(sectionId)
-        ?.scrollIntoView({ behavior: "smooth" });
-    }
+  const openCommunity = () => {
+    setViewedCreatorHandle(null);
+    window.history.pushState({}, "", "/community");
+    setView("community");
+    window.scrollTo({ top: 0 });
   };
 
-  const openGenerate = () => {
+  const openLibrary = () => {
+    setViewedCreatorHandle(null);
+    window.history.pushState({}, "", "/library");
+    setView("library");
+    window.scrollTo({ top: 0 });
+  };
+
+  const openProfile = () => {
+    setViewedCreatorHandle(null);
+    window.history.pushState({}, "", "/profile");
+    setView("profile");
+    window.scrollTo({ top: 0 });
+  };
+
+  const openCreatorProfile = (handle: string) => {
+    const clean = handle.replace(/^@/, "").trim();
+    setViewedCreatorHandle(clean);
+    window.history.pushState({}, "", `/profile/@${encodeURIComponent(clean)}`);
+    setView("profile");
+    window.scrollTo({ top: 0 });
+  };
+
+  const openGenerate = (seed?: {
+    themeId?: ReferenceThemeId;
+    prompt?: string;
+  }) => {
     requireAuth(() => {
+      if (seed) {
+        setGenerateSeed(seed);
+      }
       window.history.pushState({}, "", "/generate");
       setView("generate");
       window.scrollTo({ top: 0 });
+    });
+  };
+
+  const handleUseLibraryAsReference = (poster: LibraryPosterItem) => {
+    openGenerate({
+      themeId: libraryCategoryToThemeId(poster.libraryCategory),
+      prompt: poster.promptRecipe,
     });
   };
 
@@ -249,12 +411,21 @@ export function App() {
   };
 
   const handleStepPoster = (direction: -1 | 1) => {
-    if (!activePoster || allPosters.length === 0) return;
-    const currentIndex = allPosters.findIndex((p) => p.id === activePoster.id);
+    if (!activePoster) return;
+    const isCommunityItem = COMMUNITY_POSTERS.some(
+      (p) => p.id === activePoster.id
+    );
+    const isLibraryItem = IMPORTED_LIBRARY.some((p) => p.id === activePoster.id);
+    const pool = isCommunityItem
+      ? COMMUNITY_POSTERS.map(toPosterCatalogItem)
+      : isLibraryItem
+        ? IMPORTED_LIBRARY
+        : allPosters;
+    if (pool.length === 0) return;
+    const currentIndex = pool.findIndex((p) => p.id === activePoster.id);
     if (currentIndex < 0) return;
-    const nextIndex =
-      (currentIndex + direction + allPosters.length) % allPosters.length;
-    setActivePoster(allPosters[nextIndex] ?? null);
+    const nextIndex = (currentIndex + direction + pool.length) % pool.length;
+    setActivePoster(pool[nextIndex] ?? null);
   };
 
   const handleSubmitAuth = async ({
@@ -331,7 +502,35 @@ export function App() {
     if (view !== "landing") navigateHome();
   };
 
+  const handleUpdateUserName = (nextName: string) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, name: nextName };
+      if (!supabase && typeof window !== "undefined") {
+        window.localStorage.setItem("dropframe_user", JSON.stringify(updated));
+      }
+      return updated;
+    });
+  };
+
   const handleSavePoster = (entry: Omit<SavedPosterEntry, "id" | "savedAt">) => {
+    const syncToLocalApi = (saved: SavedPosterEntry) => {
+      void fetch("/api/posters", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user?.id ?? "guest",
+          id: saved.id,
+          styleId: saved.styleId,
+          headline: saved.headline,
+          aspect: saved.aspect,
+          previewDataUrl: saved.previewDataUrl,
+        }),
+      }).catch(() => {
+        // Local storage already holds saved poster
+      });
+    };
+
     if (supabase && user) {
       void supabase
         .from("saved_posters")
@@ -346,20 +545,46 @@ export function App() {
         .single()
         .then(({ data, error }) => {
           if (!error && data) {
-            setSavedPosters((prev) => [
-              mapSavedPosterRow(data as SavedPosterRow),
-              ...prev,
-            ].slice(0, 12));
+            const mapped = mapSavedPosterRow(data as SavedPosterRow);
+            setSavedPosters((prev) => [mapped, ...prev].slice(0, 12));
+            syncToLocalApi(mapped);
           } else {
             const next = savePosterToLibrary(entry);
             setSavedPosters(next);
+            if (next[0]) syncToLocalApi(next[0]);
           }
         });
       return;
     }
     const next = savePosterToLibrary(entry);
     setSavedPosters(next);
+    if (next[0]) syncToLocalApi(next[0]);
   };
+
+  const handleDeleteSavedPoster = (id: string) => {
+    setSavedPosters((prev) => prev.filter((item) => item.id !== id));
+    deleteSavedPosterFromLibrary(id);
+    if (supabase && user) {
+      void supabase
+        .from("saved_posters")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", user.id);
+    }
+    void fetch(
+      `/api/posters/${encodeURIComponent(id)}?userId=${encodeURIComponent(user?.id ?? "guest")}`,
+      { method: "DELETE" }
+    ).catch(() => {
+      // Already deleted locally
+    });
+  };
+
+  const viewedCreator = viewedCreatorHandle
+    ? getCreatorByHandle(viewedCreatorHandle) ?? null
+    : null;
+  const viewedCreatorPosters = viewedCreator
+    ? getCreatorPosters(viewedCreator.id)
+    : [];
 
   return (
     <div className="graph-paper-bg min-h-screen text-ink">
@@ -373,11 +598,15 @@ export function App() {
 
       <Navbar
         currentView={view}
+        siteTheme={siteTheme}
         user={user}
+        onChangeTheme={setSiteTheme}
         onNavigateHome={navigateHome}
-        onNavigateSection={navigateSection}
-        onOpenGenerate={openGenerate}
+        onOpenCommunity={openCommunity}
+        onOpenLibrary={openLibrary}
+        onOpenGenerate={() => openGenerate()}
         onOpenEditor={() => openEditorFromSeed({ styleId: editorSeed.styleId })}
+        onOpenProfile={openProfile}
         onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
         onLogout={() => {
           void handleLogout();
@@ -387,46 +616,125 @@ export function App() {
       {view === "landing" ? (
         <LandingPage
           posters={allPosters}
+          siteTheme={siteTheme}
           isAuthenticated={Boolean(user)}
           onSelectPoster={(poster) => setActivePoster(poster)}
           onOpenStudio={(id) =>
             id ? openEditorFromSeed({ styleId: id }) : openGenerate()
           }
+          onOpenCommunity={openCommunity}
           onOpenAddDesign={() => requireAuth(() => setAddModalOpen(true))}
           onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
         />
       ) : null}
 
-      {view === "generate" ? (
-        <GeneratePage
-          onProceedToEditor={(payload) =>
-            openEditorFromSeed({
-              styleId: payload.styleId,
-              imageSrc: payload.imageSrc,
-              headline: payload.headline,
-              subline: payload.subline,
-              isCutout: payload.isCutout,
-              composedLayers: payload.composedLayers,
-              composedBgHex: payload.composedBgHex,
-            })
-          }
-        />
-      ) : null}
+      <Suspense
+        fallback={
+          <div className="flex min-h-[60vh] items-center justify-center p-8">
+            <span className="inline-flex items-center gap-2 rounded-full border border-rule-2 bg-paper-2 px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink-2">
+              Loading Studio…
+            </span>
+          </div>
+        }
+      >
+        {view === "community" ? (
+          <CommunityPage
+            user={user}
+            customDesigns={customDesigns}
+            starMap={starMap}
+            onToggleStar={handleToggleStar}
+            onViewCreator={openCreatorProfile}
+            onViewOwnProfile={openProfile}
+            onSelectPoster={(poster) => setActivePoster(poster)}
+            onOpenInEditor={openEditorFromCatalog}
+            onOpenAddDesign={() => requireAuth(() => setAddModalOpen(true))}
+          />
+        ) : null}
 
-      {view === "editor" ? (
-        <EditorPage
-          seed={editorSeed}
-          onBackToGenerate={openGenerate}
-          onSavePoster={handleSavePoster}
-        />
-      ) : null}
+        {view === "library" ? (
+          <LibraryPage
+            onSelectPoster={(poster) => setActivePoster(poster)}
+            onUseAsReference={handleUseLibraryAsReference}
+            onOpenInEditor={openEditorFromCatalog}
+          />
+        ) : null}
 
-      <PosterModal
-        poster={activePoster}
-        onClose={() => setActivePoster(null)}
-        onStep={handleStepPoster}
-        onEditInStudio={openEditorFromCatalog}
-      />
+        {view === "generate" ? (
+          <GeneratePage
+            initialThemeId={generateSeed.themeId}
+            initialPrompt={generateSeed.prompt}
+            onProceedToEditor={(payload) =>
+              openEditorFromSeed({
+                styleId: payload.styleId,
+                imageSrc: payload.imageSrc,
+                headline: payload.headline,
+                subline: payload.subline,
+                isCutout: payload.isCutout,
+                composedLayers: payload.composedLayers,
+                composedBgHex: payload.composedBgHex,
+              })
+            }
+          />
+        ) : null}
+
+        {view === "editor" ? (
+          <EditorPage
+            seed={editorSeed}
+            onBackToGenerate={() => openGenerate()}
+            onSavePoster={handleSavePoster}
+          />
+        ) : null}
+
+        {view === "profile" ? (
+          <ProfilePage
+            user={user}
+            savedPosters={savedPosters}
+            customDesigns={customDesigns}
+            starMap={starMap}
+            viewedCreator={viewedCreator}
+            viewedCreatorPosters={viewedCreatorPosters}
+            onBackToCommunity={openCommunity}
+            onToggleStar={handleToggleStar}
+            onUpdateUserName={handleUpdateUserName}
+            onEditSavedPoster={(entry) =>
+              openEditorFromSeed({
+                styleId: entry.styleId,
+                imageSrc: entry.previewDataUrl,
+                headline: entry.headline,
+                disableOverlayByDefault: true,
+              })
+            }
+            onDeleteSavedPoster={handleDeleteSavedPoster}
+            onSelectCustomDesign={(item) => setActivePoster(item)}
+            onEditCustomDesign={openEditorFromCatalog}
+            onOpenAddDesign={() => requireAuth(() => setAddModalOpen(true))}
+            onOpenGenerate={() => openGenerate()}
+            onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+            onLogout={() => {
+              void handleLogout();
+            }}
+          />
+        ) : null}
+
+        {activePoster ? (
+          <PosterModal
+            poster={activePoster}
+            onClose={() => setActivePoster(null)}
+            onStep={handleStepPoster}
+            onEditInStudio={openEditorFromCatalog}
+            onUsePrompt={(poster) => {
+              setActivePoster(null);
+              const libMatch = IMPORTED_LIBRARY.find((p) => p.id === poster.id);
+              openGenerate({
+                themeId: libMatch
+                  ? libraryCategoryToThemeId(libMatch.libraryCategory)
+                  : undefined,
+                prompt: poster.promptRecipe,
+              });
+            }}
+          />
+        ) : null}
+      </Suspense>
 
       <AddDesignModal
         isOpen={addModalOpen}

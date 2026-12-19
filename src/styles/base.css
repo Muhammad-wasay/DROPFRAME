@@ -40,8 +40,15 @@ a:active {
   --color-sun: #F4C430;
   --color-cobalt: #1D4ED8;
   --color-ink: #121210;
+  --color-ink-2: #52504A;
+  --color-ink-3: #76736A;
   --color-paper: #F7F6F2;
   --color-paper-2: #FDFCFA;
+  --color-paper-3: #EFECE5;
+  --color-rule: #DFDDD5;
+  --color-rule-2: #C7C4BA;
+  --color-grid-minor: rgba(18, 18, 16, 0.05);
+  --color-grid-major: rgba(18, 18, 16, 0.095);
   background-color: var(--color-paper);
   background-image:
     linear-gradient(to right, var(--color-grid-minor) 1px, transparent 1px),
@@ -49,6 +56,23 @@ a:active {
     linear-gradient(to right, var(--color-grid-major) 1px, transparent 1px),
     linear-gradient(to bottom, var(--color-grid-major) 1px, transparent 1px);
   background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+}
+
+:root[data-df-theme="coffee"],
+:root[data-df-theme="coffee"] .graph-paper-bg {
+  --color-paper: #1B1512;
+  --color-paper-2: #241C18;
+  --color-paper-3: #2F2520;
+  --color-ink: #F5EDE4;
+  --color-ink-2: #C7B8A8;
+  --color-ink-3: #968574;
+  --color-rule: #3A2E28;
+  --color-rule-2: #4D3D35;
+  --color-grid-minor: rgba(245, 237, 228, 0.05);
+  --color-grid-major: rgba(245, 237, 228, 0.095);
+  --color-accent: #FF5533;
+  --color-accent-2: #E63B2E;
+  --color-sun: #F4C430;
 }
 
 .bubble-word-small {
@@ -76,6 +100,28 @@ a:active {
 .bubble-hero-char-accent {
   color: var(--color-sun);
   text-shadow: 0 5px 0 var(--color-ink), 5px 9px 0 var(--color-accent);
+}
+
+/* Puffy glossy outlined "Doodles" lettering inspired by editorial street poster ref */
+.doodle-bubble-title {
+  font-family: var(--font-doodle);
+  letter-spacing: 0.015em;
+  line-height: 0.98;
+  background: linear-gradient(180deg, #FDFCFA 0%, #D9DEE0 56%, #B4BCC0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 2px #121210;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 3px 0 rgba(18, 18, 16, 0.42));
+}
+
+:root[data-df-theme="coffee"] .doodle-bubble-title {
+  background: linear-gradient(180deg, #FFF7EC 0%, #E5D4BE 56%, #C2A88B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 2px #120E0B;
 }
 
 .bubble-hero-char:active {

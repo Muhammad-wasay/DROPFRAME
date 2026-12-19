@@ -1,8 +1,8 @@
-import { type ChangeEvent, useMemo, useState } from "react";
+import { type ChangeEvent, useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Download,
   ExternalLink,
   Layers,
@@ -13,6 +13,7 @@ import {
   Plus,
   RefreshCw,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Upload,
   Wand2,
@@ -39,6 +40,7 @@ import {
 
 interface GeneratePageProps {
   initialThemeId?: ReferenceThemeId;
+  initialPrompt?: string;
   onProceedToEditor: (payload: {
     styleId: PosterStyleId;
     imageSrc: string;
@@ -124,6 +126,7 @@ const ASPECT_RATIO_CSS: Record<PosterAspect, string> = {
 
 export function GeneratePage({
   initialThemeId = "pixel-y2k",
+  initialPrompt,
   onProceedToEditor,
 }: GeneratePageProps) {
   const [themeId, setThemeId] = useState<ReferenceThemeId>(initialThemeId);
@@ -133,8 +136,17 @@ export function GeneratePage({
     () => activeTheme.references[0]!
   );
   const [prompt, setPrompt] = useState<string>(
-    () => THEME_PROMPTS[initialThemeId]?.[0] ?? ""
+    () => initialPrompt ?? THEME_PROMPTS[initialThemeId]?.[0] ?? ""
   );
+
+  useEffect(() => {
+    setThemeId(initialThemeId);
+    const nextTheme = getReferenceTheme(initialThemeId);
+    setSelectedRef(nextTheme.references[0]!);
+    if (initialPrompt && initialPrompt.trim()) {
+      setPrompt(initialPrompt);
+    }
+  }, [initialThemeId, initialPrompt]);
   const [activeModifiers, setActiveModifiers] = useState<string[]>([
     "Halftone Textures",
   ]);
@@ -142,6 +154,7 @@ export function GeneratePage({
   const [strength, setStrength] = useState<number>(85);
   const [paletteId, setPaletteId] = useState<string>(PALETTE_PRESETS[0]!.id);
   const [transparentCutout, setTransparentCutout] = useState<boolean>(false);
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(100);
 
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -295,203 +308,56 @@ export function GeneratePage({
 
   return (
     <main className="relative mx-auto max-w-7xl overflow-x-clip px-4 pb-20 pt-8 sm:px-6 lg:px-8">
-      {/* Puffy Organic Bubble-Cloud Wave Ribbon (zero floating circles) */}
+      {/* Subtle organic wave accent ribbon */}
       <svg
         aria-hidden="true"
-        viewBox="0 0 1440 340"
+        viewBox="0 0 1440 240"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-[-80px] top-[-12px] z-0 h-[290px] w-[calc(100%+160px)] opacity-95 sm:h-[330px]"
+        className="pointer-events-none absolute inset-x-[-80px] top-[-12px] z-0 h-[180px] w-[calc(100%+160px)] opacity-45 sm:h-[210px]"
       >
-        {/* Warm sun-yellow billowing cloud ribbon */}
         <path
-          d="M-30,68 C40,24 125,20 205,58 C275,92 365,44 455,66 C535,86 610,48 700,82 C785,114 875,78 965,116 C1050,152 1140,126 1235,168 C1320,206 1395,194 1475,232 L1475,326 C1385,296 1300,298 1210,262 C1125,228 1035,248 945,212 C860,178 770,194 685,162 C600,130 515,156 430,132 C345,108 260,148 175,126 C95,106 25,134 -30,146 Z"
+          d="M-30,68 C40,24 125,20 205,58 C275,92 365,44 455,66 C535,86 610,48 700,82 C785,114 875,78 965,116 C1050,152 1140,126 1235,168 C1320,206 1395,194 1475,232 L1475,240 L-30,240 Z"
           fill="#F4C430"
-          fillOpacity="0.44"
+          fillOpacity="0.28"
         />
-        {/* Acid-lime puffy overlapping cloud wave */}
         <path
-          d="M-30,96 C55,58 145,58 230,90 C310,120 395,78 485,102 C565,124 645,92 735,122 C820,150 905,118 995,152 C1080,184 1165,164 1255,202 C1335,236 1405,224 1475,260 L1475,314 C1390,282 1310,284 1225,248 C1140,212 1055,234 970,198 C885,162 795,180 710,148 C625,116 540,142 455,120 C370,98 285,134 200,114 C115,94 35,120 -30,132 Z"
+          d="M-30,96 C55,58 145,58 230,90 C310,120 395,78 485,102 C565,124 645,92 735,122 C820,150 905,118 995,152 C1080,184 1165,164 1255,202 C1335,236 1405,224 1475,236 L1475,240 L-30,240 Z"
           fill="#DDF542"
-          fillOpacity="0.58"
-        />
-        {/* Crisp top scalloped contour line for playful illustrated bubble-ribbon feel */}
-        <path
-          d="M-30,68 C40,24 125,20 205,58 C275,92 365,44 455,66 C535,86 610,48 700,82 C785,114 875,78 965,116 C1050,152 1140,126 1235,168 C1320,206 1395,194 1475,232"
-          fill="none"
-          stroke="#121210"
-          strokeOpacity="0.16"
-          strokeWidth="2.2"
-          strokeLinecap="round"
+          fillOpacity="0.32"
         />
       </svg>
 
-      {/* Studio Header + Playful Tilted Stamps */}
-      <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF542] px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-ink uppercase">
-            01 / POSTER STUDIO ENGINE v2.5
-          </span>
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[42px]">
-            AI Poster Generator
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-2 sm:text-base">
-            Select a visual direction, prompt your vision, and run our 4-agent
-            pipeline to build exhibition-grade posters ready for the Studio.
-          </p>
-
-          {/* 3-Step Horizontal Flow Pill */}
-          <div className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-rule-2 bg-paper-2 px-4 py-2 text-xs font-medium text-ink-2 shadow-2xs">
-            <span className="font-semibold text-ink">
-              Step 1: Choose Reference Style
-            </span>
-            <ArrowRight className="h-3 w-3 text-ink-3" />
-            <span>Step 2: Prompt &amp; Adjust</span>
-            <ArrowRight className="h-3 w-3 text-ink-3" />
-            <span>Step 3: Generate &amp; Remix</span>
-          </div>
-        </div>
-
-        {/* Right Tilted Experimental Stamps */}
-        <div
-          aria-hidden="true"
-          className="hidden shrink-0 items-center gap-5 pr-2 lg:flex"
-        >
-          <span className="-rotate-6 rounded-md border-2 border-ink bg-[#DDF542] px-3 py-1.5 font-mono text-xs font-bold tracking-wider text-ink shadow-xs">
-            ✱ EXPERIMENTAL
-          </span>
-          <div className="flex h-[74px] w-[74px] rotate-6 flex-col items-center justify-center rounded-full border-2 border-ink bg-[#C7B8FF] text-center shadow-xs">
-            <span className="font-mono text-[8px] font-bold tracking-wider text-ink uppercase">
-              DROP STUDIO
-            </span>
-            <span className="font-display text-base font-black leading-none text-ink">
-              100%
-            </span>
-            <span className="font-mono text-[7px] font-bold tracking-wide text-ink/80 uppercase">
-              ORIGINAL
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Category Filter Pills */}
-      <div
-        role="tablist"
-        aria-label="Poster reference categories"
-        className="relative z-10 mt-7 flex items-center gap-2 overflow-x-auto pb-2"
-      >
-        {REFERENCE_THEMES.map((theme) => {
-          const Icon = THEME_ICONS[theme.id];
-          const isActive = theme.id === themeId;
-          return (
-            <button
-              key={theme.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => handleSelectTheme(theme.id)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap sm:text-sm ${
-                isActive
-                  ? "border-ink bg-ink text-[#DDF542] shadow-xs"
-                  : "border-rule-2 bg-paper-2 text-ink-2 hover:border-ink hover:text-ink"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {theme.name}
-            </button>
-          );
-        })}
-      </div>
+      {/* Clean Calm Studio Header */}
+      <header className="relative z-10 max-w-2xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          AI Poster Generator
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-ink-2 sm:text-base">
+          Choose a direction, describe your poster, and refine it in Studio.
+        </p>
+      </header>
 
       {/* Main 2-Column Studio Workspace */}
-      <div className="relative z-10 mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* LEFT COLUMN: References 3x2 + Prompt & Controls */}
-        <div className="flex flex-col gap-5 lg:col-span-6">
-          {/* Card 1: 3x2 Reference Grid */}
-          <section className="rounded-2xl border border-rule-2 bg-paper-2 p-4 shadow-2xs sm:p-5">
-            <div className="mb-3.5 flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-ink">
-                {activeTheme.name} References
-              </h2>
-              <span className="font-mono text-xs text-ink-3">
-                {activeTheme.references.length} distinct styles
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {activeTheme.references.map((ref) => {
-                const isSelected = ref.id === selectedRef.id;
-                return (
-                  <button
-                    key={ref.id}
-                    type="button"
-                    onClick={() => setSelectedRef(ref)}
-                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border-2 bg-paper text-left transition-all ${
-                      isSelected
-                        ? "border-dashed border-[#A3C400] ring-2 ring-[#DDF542]/70"
-                        : "border-rule hover:border-ink/60"
-                    }`}
-                  >
-                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-paper-3">
-                      <img
-                        src={ref.image}
-                        alt={ref.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                      {isSelected ? (
-                        <span className="absolute right-1.5 top-1.5 rounded-sm bg-[#DDF542] px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-ink shadow-2xs uppercase">
-                          Selected Style
-                        </span>
-                      ) : null}
-                    </div>
-                    <span className="truncate px-2.5 py-2 text-xs font-semibold text-ink">
-                      {ref.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Card 2: Prompt, Modifiers, Controls & 4-Agent Strip */}
+      <div className="relative z-10 mt-6 grid grid-cols-1 gap-7 lg:grid-cols-12">
+        {/* LEFT COLUMN: Prompt First + Collapsible Advanced + Compact Ref Picker */}
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          {/* Card 1: Prompt & Generate (top priority) */}
           <section className="rounded-2xl border border-rule-2 bg-paper-2 p-4 shadow-2xs sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="gen-prompt-input"
                 className="font-display text-sm font-bold text-ink"
               >
-                What should AI create? ✨
+                Describe your poster
               </label>
               <button
                 type="button"
                 onClick={handleSurpriseMe}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rule-2 bg-paper px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-ink hover:bg-[#DDF542]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rule-2 bg-paper px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-ink hover:bg-[#DDF542] hover:text-[#121210]"
               >
                 <Shuffle className="h-3 w-3" />
                 Surprise Me
               </button>
-            </div>
-
-            {/* Modifier Chips */}
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {MODIFIER_CHIPS.map((mod) => {
-                const active = activeModifiers.includes(mod);
-                return (
-                  <button
-                    key={mod}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleToggleModifier(mod)}
-                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                      active
-                        ? "border-ink bg-ink text-[#DDF542]"
-                        : "border-rule-2 bg-paper text-ink-2 hover:border-ink hover:text-ink"
-                    }`}
-                  >
-                    {active ? "✓ " : "+ "}
-                    {mod}
-                  </button>
-                );
-              })}
             </div>
 
             <textarea
@@ -503,106 +369,20 @@ export function GeneratePage({
               className="mt-3 w-full rounded-xl border border-rule-2 bg-paper px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
             />
 
-            {/* Transparent Cutout Toggle */}
-            <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-rule bg-paper px-3.5 py-2.5">
-              <div>
-                <span className="block text-xs font-semibold text-ink">
-                  Transparent Cutout (no background)
-                </span>
-                <span className="block text-[11px] text-ink-3">
-                  Auto-removes solid backdrop so characters drop cleanly on layers
-                </span>
-              </div>
-              <input
-                type="checkbox"
-                checked={transparentCutout}
-                onChange={(e) => setTransparentCutout(e.target.checked)}
-                className="h-4 w-4 accent-ink"
-              />
-            </label>
-
-            {/* 3-Column Controls: Aspect, Strength, Palette */}
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="gen-aspect-select"
-                  className="mb-1 block text-[11px] font-semibold text-ink-2"
-                >
-                  Aspect Ratio
-                </label>
-                <select
-                  id="gen-aspect-select"
-                  value={aspect}
-                  onChange={(e) => setAspect(e.target.value as PosterAspect)}
-                  className="w-full cursor-pointer rounded-lg border border-rule-2 bg-paper px-2.5 py-2 text-xs font-semibold text-ink"
-                >
-                  <option value="2:3">2:3 Poster (Vertical)</option>
-                  <option value="4:5">4:5 Editorial</option>
-                  <option value="1:1">1:1 Square Drop</option>
-                </select>
-              </div>
-
-              <div>
-                <div className="mb-1 flex items-center justify-between">
-                  <label
-                    htmlFor="gen-strength-range"
-                    className="text-[11px] font-semibold text-ink-2"
-                  >
-                    Style Strength
-                  </label>
-                  <span className="font-mono text-[11px] font-bold text-ink">
-                    {strength}%
-                  </span>
-                </div>
-                <input
-                  id="gen-strength-range"
-                  type="range"
-                  min={15}
-                  max={100}
-                  step={5}
-                  value={strength}
-                  onChange={(e) => setStrength(Number(e.target.value))}
-                  className="mt-1.5 h-2 w-full cursor-pointer appearance-none rounded-full bg-rule-2 accent-ink"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="gen-palette-select"
-                  className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-ink-2"
-                >
-                  <Palette className="h-3 w-3" />
-                  Palette
-                </label>
-                <select
-                  id="gen-palette-select"
-                  value={paletteId}
-                  onChange={(e) => setPaletteId(e.target.value)}
-                  className="w-full cursor-pointer rounded-lg border border-rule-2 bg-paper px-2.5 py-2 text-xs font-semibold text-ink"
-                >
-                  {PALETTE_PRESETS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {/* Primary & Secondary Actions */}
+            <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
               <button
                 type="button"
                 disabled={isGenerating}
                 onClick={handleGenerate}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-b-[3px] border-b-[#DDF542] bg-ink px-4 py-3 font-mono text-xs font-bold tracking-wider text-paper-2 uppercase transition-all hover:bg-accent hover:text-paper-2 disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-b-[3px] border-b-[#DDF542] bg-ink px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-paper-2 uppercase transition-all hover:bg-accent hover:text-paper-2 disabled:cursor-not-allowed disabled:opacity-70 sm:col-span-3"
               >
                 {isGenerating ? (
                   <Loader2 className="h-4 w-4 animate-spin text-[#DDF542]" />
                 ) : (
                   <Sparkles className="h-4 w-4 text-[#DDF542]" />
                 )}
-                {isGenerating ? "Running Agents..." : "Generate Poster"}
+                {isGenerating ? "Generating..." : "Generate Poster"}
               </button>
 
               <input
@@ -614,11 +394,156 @@ export function GeneratePage({
               />
               <label
                 htmlFor="gen-upload-input"
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-rule-2 bg-paper px-4 py-3 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-paper-3"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rule-2 bg-paper px-3 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-paper-3 sm:col-span-2"
               >
-                <Upload className="h-4 w-4" />
-                Upload Image / Asset
+                <Upload className="h-3.5 w-3.5" />
+                Upload
               </label>
+            </div>
+
+            {/* Collapsible Advanced Options */}
+            <div className="mt-3.5 border-t border-rule pt-3">
+              <button
+                type="button"
+                aria-expanded={showAdvanced}
+                onClick={() => setShowAdvanced((prev) => !prev)}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-1 py-1 text-left text-xs font-semibold text-ink-2 transition-colors hover:text-ink"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Advanced Options
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="rounded-full border border-rule bg-paper px-2 py-0.5 font-mono text-[10px] font-semibold text-ink-2">
+                    {aspect} · {strength}%{transparentCutout ? " · Cutout" : ""}
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      showAdvanced ? "rotate-180" : ""
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {showAdvanced ? (
+                <div className="mt-3 space-y-3.5 rounded-xl border border-rule bg-paper p-3.5">
+                  {/* Style Modifier Chips */}
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-semibold text-ink-2">
+                      Style Modifiers
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {MODIFIER_CHIPS.map((mod) => {
+                        const active = activeModifiers.includes(mod);
+                        return (
+                          <button
+                            key={mod}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => handleToggleModifier(mod)}
+                            className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                              active
+                                ? "border-ink bg-ink text-[#DDF542]"
+                                : "border-rule-2 bg-paper-2 text-ink-2 hover:border-ink hover:text-ink"
+                            }`}
+                          >
+                            {active ? "✓ " : "+ "}
+                            {mod}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Transparent Cutout Toggle */}
+                  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-rule bg-paper-2 px-3 py-2">
+                    <div>
+                      <span className="block text-xs font-semibold text-ink">
+                        Transparent Cutout
+                      </span>
+                      <span className="block text-[10px] text-ink-3">
+                        Remove solid background for layered editing
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={transparentCutout}
+                      onChange={(e) => setTransparentCutout(e.target.checked)}
+                      className="h-4 w-4 accent-ink"
+                    />
+                  </label>
+
+                  {/* Aspect, Strength, Palette */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div>
+                      <label
+                        htmlFor="gen-aspect-select"
+                        className="mb-1 block text-[11px] font-semibold text-ink-2"
+                      >
+                        Aspect Ratio
+                      </label>
+                      <select
+                        id="gen-aspect-select"
+                        value={aspect}
+                        onChange={(e) =>
+                          setAspect(e.target.value as PosterAspect)
+                        }
+                        className="w-full cursor-pointer rounded-lg border border-rule-2 bg-paper-2 px-2 py-1.5 text-xs font-semibold text-ink"
+                      >
+                        <option value="2:3">2:3 Poster</option>
+                        <option value="4:5">4:5 Editorial</option>
+                        <option value="1:1">1:1 Square</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between">
+                        <label
+                          htmlFor="gen-strength-range"
+                          className="text-[11px] font-semibold text-ink-2"
+                        >
+                          Strength
+                        </label>
+                        <span className="font-mono text-[10px] font-bold text-ink">
+                          {strength}%
+                        </span>
+                      </div>
+                      <input
+                        id="gen-strength-range"
+                        type="range"
+                        min={15}
+                        max={100}
+                        step={5}
+                        value={strength}
+                        onChange={(e) => setStrength(Number(e.target.value))}
+                        className="mt-1.5 h-2 w-full cursor-pointer appearance-none rounded-full bg-rule-2 accent-ink"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="gen-palette-select"
+                        className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-ink-2"
+                      >
+                        <Palette className="h-3 w-3" />
+                        Palette
+                      </label>
+                      <select
+                        id="gen-palette-select"
+                        value={paletteId}
+                        onChange={(e) => setPaletteId(e.target.value)}
+                        className="w-full cursor-pointer rounded-lg border border-rule-2 bg-paper-2 px-2 py-1.5 text-xs font-semibold text-ink"
+                      >
+                        {PALETTE_PRESETS.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             {/* Compact 4-Agent Pipeline Progress Strip */}
@@ -670,30 +595,106 @@ export function GeneratePage({
               </p>
             ) : null}
           </section>
+
+          {/* Card 2: Compact Reference Style Picker */}
+          <section className="rounded-2xl border border-rule-2 bg-paper-2 p-4 shadow-2xs sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="font-display text-sm font-bold text-ink">
+                Reference Style
+              </h2>
+              <span className="font-mono text-[11px] text-ink-3">
+                {activeTheme.name}
+              </span>
+            </div>
+
+            {/* Compact Theme Pills */}
+            <div
+              role="tablist"
+              aria-label="Poster reference categories"
+              className="mb-3 flex flex-wrap items-center gap-1.5"
+            >
+              {REFERENCE_THEMES.map((theme) => {
+                const Icon = THEME_ICONS[theme.id];
+                const isActive = theme.id === themeId;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleSelectTheme(theme.id)}
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                      isActive
+                        ? "border-ink bg-ink text-[#DDF542]"
+                        : "border-rule-2 bg-paper text-ink-2 hover:border-ink hover:text-ink"
+                    }`}
+                  >
+                    <Icon className="h-3 w-3" />
+                    {theme.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {activeTheme.references.map((ref) => {
+                const isSelected = ref.id === selectedRef.id;
+                return (
+                  <button
+                    key={ref.id}
+                    type="button"
+                    onClick={() => setSelectedRef(ref)}
+                    title={ref.title}
+                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border-2 bg-paper text-left transition-all ${
+                      isSelected
+                        ? "border-ink ring-2 ring-[#DDF542]/80"
+                        : "border-rule hover:border-ink/50"
+                    }`}
+                  >
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-paper-3">
+                      <img
+                        src={ref.image}
+                        alt={ref.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      {isSelected ? (
+                        <span className="absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full border border-ink bg-[#DDF542] text-[#121210] shadow-2xs">
+                          <Check className="h-3 w-3 stroke-[3]" />
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="truncate px-2 py-1.5 text-[11px] font-semibold text-ink">
+                      {ref.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         </div>
 
-        {/* RIGHT COLUMN: 03. Generation Canvas */}
-        <section className="lg:col-span-6">
-          <div className="sticky top-20 flex flex-col overflow-hidden rounded-2xl border border-rule-2 bg-paper-2 shadow-2xs">
+        {/* RIGHT COLUMN: Clean Preview Canvas */}
+        <section className="lg:col-span-7">
+          <div className="sticky top-24 flex flex-col overflow-hidden rounded-2xl border border-rule-2 bg-paper-2 shadow-2xs">
             {/* Canvas Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-paper-2 px-4 py-3 sm:px-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs font-bold tracking-wider text-ink uppercase">
-                  03. Generation Canvas
+                  Preview Canvas
                 </span>
                 <span className="hidden h-3.5 w-px bg-rule-2 sm:inline-block" />
                 <span className="font-mono text-[11px] text-ink-2">
-                  Ref: {selectedRef.title}
+                  {selectedRef.title}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="font-mono text-[11px] text-ink-3">
-                  Aspect: {aspect}
+                  {aspect}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF542] px-2.5 py-0.5 font-mono text-[10px] font-bold text-ink uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-ink" />
-                  Live Preview
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF542] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#121210] uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#121210]" />
+                  Live
                 </span>
               </div>
             </div>

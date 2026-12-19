@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight, Lock, Plus, Sparkles } from "lucide-react";
 import { BubbleLogo } from "../components/BubbleLogo";
 import { KineticPosterWall } from "../components/KineticPosterWall";
+import type { SiteTheme } from "../components/Navbar";
 import { PosterSpecimen } from "../components/PosterSpecimen";
 import TechText from "../components/TechText";
 import TextLoop from "../components/TextLoop";
@@ -14,9 +15,11 @@ import type { PosterStyleId } from "../lib/posterStyles";
 
 interface LandingPageProps {
   posters: PosterCatalogItem[];
+  siteTheme?: SiteTheme;
   isAuthenticated: boolean;
   onSelectPoster: (poster: PosterCatalogItem) => void;
   onOpenStudio: (styleId?: PosterStyleId) => void;
+  onOpenCommunity: () => void;
   onOpenAddDesign: () => void;
   onOpenAuth: (mode: "login" | "signup") => void;
 }
@@ -25,9 +28,11 @@ const GUEST_VISIBLE_COUNT = 8;
 
 export function LandingPage({
   posters,
+  siteTheme = "paper",
   isAuthenticated,
   onSelectPoster,
   onOpenStudio,
+  onOpenCommunity,
   onOpenAddDesign,
   onOpenAuth,
 }: LandingPageProps) {
@@ -52,6 +57,7 @@ export function LandingPage({
   const scrollToShowcase = () => {
     document.getElementById("showcase")?.scrollIntoView({ behavior: "smooth" });
   };
+  void scrollToShowcase;
 
   return (
     <main className="overflow-x-clip">
@@ -168,8 +174,8 @@ export function LandingPage({
                 fontWeight={700}
                 fontSize={132}
                 letterSpacing={-0.04}
-                color="#121210"
-                accentColor="#E63B2E"
+                color={siteTheme === "coffee" ? "#F5EDE4" : "#121210"}
+                accentColor={siteTheme === "coffee" ? "#FF5533" : "#E63B2E"}
                 reach={180}
                 lineStyle="dashed"
                 reveal="letter"
@@ -200,10 +206,11 @@ export function LandingPage({
               </button>
               <button
                 type="button"
-                onClick={scrollToShowcase}
+                onClick={onOpenCommunity}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-ink bg-paper-2 px-6 py-3 text-sm font-semibold text-ink shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-sun whitespace-nowrap"
               >
-                Explore Moving Wall
+                See what DESIGNERS have built for you
+                <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -302,30 +309,18 @@ export function LandingPage({
         </div>
       </section>
 
-      {/* Kinetic 3-Row Moving Poster Stream — Deep Studio Charcoal 2-Color Combo Band */}
+      {/* Kinetic 3-Row Moving Poster Stream (follows active site theme) */}
       <section
         id="showcase"
-        className="border-t-2 border-ink bg-ink py-14 text-paper-2 lg:py-20"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(247,246,242,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(247,246,242,0.06) 1px, transparent 1px)",
-          backgroundSize: "36px 36px",
-        }}
+        className="border-t border-rule py-12 lg:py-16"
         aria-label="Kinetic poster stream"
       >
-        <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF542] px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-ink uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-ink" />
-              02 / Live Studio Wall
-            </span>
-            <h2 className="mt-2.5 text-2xl font-bold text-paper-2 sm:text-3xl">
-              Live Poster Wall
-            </h2>
-          </div>
-          <p className="text-xs font-medium text-paper-2/75 sm:text-sm">
-            Hover to pause. Click any poster to inspect live AI callouts &amp;
-            flip it.
+        <div className="mx-auto mb-5 flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <h2 className="text-lg font-bold text-ink sm:text-xl">
+            Live Poster Wall
+          </h2>
+          <p className="text-xs font-medium text-ink-2 sm:text-sm">
+            Hover to pause. Click any poster to inspect callouts &amp; flip it.
           </p>
         </div>
 

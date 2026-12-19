@@ -90,10 +90,12 @@ export async function generateObjectGraphic(
       if (contentType.includes("application/json")) {
         const payload = (await response.json()) as {
           imageDataUrl?: string;
+          imageUrl?: string;
         };
-        if (payload.imageDataUrl) {
+        const resolvedSrc = payload.imageDataUrl ?? payload.imageUrl;
+        if (resolvedSrc) {
           const { removeSolidBackground } = await import("./bgRemove");
-          const cutout = await removeSolidBackground(payload.imageDataUrl);
+          const cutout = await removeSolidBackground(resolvedSrc);
           return { ok: true, dataUrl: cutout };
         }
       }
@@ -201,10 +203,12 @@ export async function generatePosterArtwork(
     if (contentType.includes("application/json")) {
       const payload = (await response.json()) as {
         imageDataUrl?: string;
+        imageUrl?: string;
         error?: string;
       };
-      if (payload.imageDataUrl) {
-        return { ok: true, dataUrl: await maybeCutout(payload.imageDataUrl) };
+      const resolvedSrc = payload.imageDataUrl ?? payload.imageUrl;
+      if (resolvedSrc) {
+        return { ok: true, dataUrl: await maybeCutout(resolvedSrc) };
       }
       return {
         ok: false,

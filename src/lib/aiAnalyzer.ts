@@ -55,6 +55,51 @@ export async function analyzePosterImage(
     };
   }
 
+  // Try real Gemini Vision analysis via backend when image is a data URL
+  if (imageSrc.startsWith("data:image/")) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 3000);
+    try {
+      const resp = await fetch("/api/analyze-poster", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          imageDataUrl: imageSrc,
+          title: fallback.title,
+          category: fallback.category,
+        }),
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as {
+          ok?: boolean;
+          unique?: string;
+          design?: string;
+          font?: string;
+          palette?: string[];
+          contrastLabel?: string;
+        };
+        if (data.ok && data.unique && data.design) {
+          return {
+            unique: data.unique,
+            design: data.design,
+            font: data.font || fallback.font,
+            palette:
+              Array.isArray(data.palette) && data.palette.length > 0
+                ? data.palette.slice(0, 4)
+                : ["#121210", "#E63B2E", "#F4C430", "#F7F6F2"],
+            contrastLabel: data.contrastLabel || "High contrast",
+            source: "vision-ai",
+          };
+        }
+      }
+    } catch {
+      // Fall back silently to client-side pixel scan
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
   try {
     const img = await loadImageElement(imageSrc);
     const w = 48;

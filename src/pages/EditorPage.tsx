@@ -403,13 +403,45 @@ export function EditorPage({
               </button>
             </div>
 
-            {/* 1. TEMPLATES: 12 Fully Editable Posters */}
+            {/* 1. TEMPLATES: Viral Drop-Your-Photo Blueprints + Editable Posters */}
             {activeMenu === "templates" ? (
               <div className="space-y-3">
-                <p className="text-xs leading-relaxed text-ink-2">
-                  Click any template to load every headline, shape, and color
-                  as live editable layers.
-                </p>
+                {/* Quick Drop Your Photo Card */}
+                <div className="rounded-xl border border-dashed border-ink/50 bg-paper p-3">
+                  <input
+                    id="editor-drop-photo-input"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === "string") {
+                          void editorRef.current?.addImageLayer(reader.result);
+                          setObjectStatus(
+                            "Photo added — resize, drag, or tap Cutout BG above."
+                          );
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                      e.target.value = "";
+                    }}
+                  />
+                  <label
+                    htmlFor="editor-drop-photo-input"
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-ink px-3 py-2 text-xs font-bold text-[#DDF542] transition-colors hover:bg-accent hover:text-paper-2"
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    Upload Your Photo
+                  </label>
+                  <p className="mt-1.5 text-[10px] leading-snug text-ink-2">
+                    Pick a viral blueprint below, then drop your photo and click{" "}
+                    <strong>Cutout BG</strong> if needed.
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-2 gap-2.5">
                   {EDITABLE_TEMPLATES.map((tpl) => (
                     <button
@@ -1108,9 +1140,10 @@ export function EditorPage({
         {/* Center Canvas Stage */}
         <section
           aria-label="Interactive poster canvas"
-          className="flex flex-1 flex-col items-center justify-center gap-4 overflow-auto bg-paper-3/60 p-4 sm:p-6 lg:h-full"
+          className="flex flex-1 flex-col items-center justify-start overflow-auto bg-paper-3/60 lg:h-full"
         >
-          {/* Floating Contextual Toolbar with Per-Color Multi-Color Swatches */}
+          {/* Sticky Top Selection Toolbar (always visible even at 100% laptop zoom) */}
+          <div className="sticky top-0 z-20 flex w-full shrink-0 flex-col items-center gap-1.5 bg-paper-3/90 px-4 py-2 backdrop-blur-xs">
           {selection.hasSelection ? (
             <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-ink/20 bg-paper-2 px-3 py-1.5 shadow-sm">
               <button
@@ -1223,12 +1256,13 @@ export function EditorPage({
           )}
 
           {selection.isText ? (
-            <p className="-mt-2 rounded-full bg-[#DDF542]/60 px-2.5 py-0.5 font-mono text-[10px] font-bold text-ink">
+            <p className="rounded-full bg-[#DDF542]/60 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#121210]">
               Double-click the text on canvas to edit words
             </p>
           ) : null}
+          </div>
 
-          <div className="w-full max-w-[440px]">
+          <div className="my-auto w-full max-w-[380px] px-4 pb-5 pt-2 xl:max-w-[420px]">
             <FabricPosterCanvas
               editorRef={editorRef}
               imageSrc={effectiveImageSrc}

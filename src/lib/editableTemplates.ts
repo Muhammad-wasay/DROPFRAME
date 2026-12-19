@@ -30,6 +30,88 @@ function makeTemplate(
 }
 
 export const EDITABLE_TEMPLATES: EditablePosterTemplate[] = [
+  // ---------- 6 VIRAL "DROP YOUR PHOTO" BLUEPRINTS ----------
+  makeTemplate("tpl-viral-id-pass", "Designer ID Pass", "Viral", "#6B2CF5", [
+    { kind: "rect", x: 300, y: 58, width: 72, height: 140, fill: "#A6E800", originX: "center", originY: "center" },
+    { kind: "rect", x: 300, y: 120, width: 22, height: 22, rx: 11, fill: "#121210", originX: "center", originY: "center" },
+    { kind: "rect", x: 300, y: 422, width: 396, height: 530, rx: 28, fill: "#F7F5EE", stroke: "#121210", strokeWidth: 4, originX: "center", originY: "center" },
+    { kind: "rect", x: 300, y: 186, width: 92, height: 18, rx: 9, fill: "#6B2CF5", originX: "center", originY: "center" },
+    { kind: "text", text: "PRO CREATIVE", x: 146, y: 234, fontSize: 15, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center", charSpacing: 100 },
+    { kind: "text", text: "graphic", x: 144, y: 276, fontSize: 52, fontFamily: "Dela Gothic One, sans-serif", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center" },
+    { kind: "text", text: "designer.", x: 144, y: 320, fontSize: 38, fontFamily: "Figtree, sans-serif", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center" },
+    { kind: "rect", x: 300, y: 458, width: 272, height: 214, rx: 20, fill: "#A6E800", stroke: "#121210", strokeWidth: 3, originX: "center", originY: "center" },
+    { kind: "text", text: "DROP PHOTO", x: 300, y: 458, fontSize: 18, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#121210", originX: "center", originY: "center", charSpacing: 120 },
+    { kind: "text", text: "Your Name", x: 164, y: 596, fontSize: 28, fontFamily: "Figtree, sans-serif", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center" },
+    { kind: "rect", x: 234, y: 618, width: 142, height: 10, fill: "#A6E800", originX: "center", originY: "center" },
+    { kind: "text", text: "DIRECTOR OF ART", x: 164, y: 642, fontSize: 12, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#52504A", originX: "left", originY: "center", charSpacing: 90 },
+    { kind: "rect", x: 184, y: 668, width: 6, height: 16, fill: "#121210", originX: "center", originY: "center" },
+    { kind: "rect", x: 196, y: 668, width: 3, height: 16, fill: "#121210", originX: "center", originY: "center" },
+    { kind: "rect", x: 206, y: 668, width: 8, height: 16, fill: "#121210", originX: "center", originY: "center" },
+    { kind: "rect", x: 222, y: 668, width: 4, height: 16, fill: "#121210", originX: "center", originY: "center" },
+    { kind: "rect", x: 232, y: 668, width: 7, height: 16, fill: "#121210", originX: "center", originY: "center" },
+    { kind: "rect", x: 248, y: 668, width: 3, height: 16, fill: "#121210", originX: "center", originY: "center" },
+  ]),
+
+  makeTemplate("tpl-viral-meet-designer", "Meet the Designer", "Viral", "#DF6592", [
+    { kind: "line", x1: 36, y1: 42, x2: 564, y2: 42, stroke: "#FFFFFF", strokeWidth: 2 },
+    { kind: "text", text: "@DROPFRAME.STUDIO  •  MEET THE CREATOR", x: 300, y: 62, fontSize: 12, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#FFFFFF", originX: "center", originY: "center", charSpacing: 110 },
+    { kind: "line", x1: 36, y1: 82, x2: 564, y2: 82, stroke: "#FFFFFF", strokeWidth: 2 },
+    { kind: "rect", x: 170, y: 206, width: 232, height: 52, fill: "#121210", originX: "center", originY: "center" },
+    { kind: "text", text: "meet the", x: 170, y: 206, fontSize: 34, fontFamily: "Figtree, sans-serif", fontWeight: "bold", fill: "#FFFFFF", originX: "center", originY: "center" },
+    { kind: "text", text: "DESIGNER", x: 300, y: 310, fontSize: 108, fontFamily: "Anton, Impact, sans-serif", fontWeight: "bold", fill: "#FFFFFF", originX: "center", originY: "center", charSpacing: 20 },
+    { kind: "line", x1: 48, y1: 378, x2: 552, y2: 378, stroke: "#FFFFFF", strokeWidth: 3 },
+    { kind: "rect", x: 256, y: 544, width: 280, height: 268, rx: 14, fill: "#241C18", stroke: "#FFFFFF", strokeWidth: 4, originX: "center", originY: "center" },
+    { kind: "text", text: "DROP B&W PHOTO", x: 256, y: 544, fontSize: 16, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#FFFFFF", originX: "center", originY: "center", charSpacing: 90 },
+    { kind: "circle", x: 462, y: 572, radius: 66, fill: "#FFFFFF", stroke: "#121210", strokeWidth: 4 },
+    { kind: "text", text: "★", x: 462, y: 576, fontSize: 64, fontFamily: "Anton, sans-serif", fontWeight: "bold", fill: "#121210", originX: "center", originY: "center" },
+    { kind: "line", x1: 36, y1: 706, x2: 564, y2: 706, stroke: "#FFFFFF", strokeWidth: 2 },
+  ]),
+
+  makeTemplate("tpl-viral-mixed-media", "Mixed Media Portrait", "Viral", "#F1EFEA", [
+    { kind: "text", text: "MIXED", x: 300, y: 162, fontSize: 168, fontFamily: "Anton, Impact, sans-serif", fontWeight: "bold", fill: "#FF5B1F", originX: "center", originY: "center", charSpacing: -15 },
+    { kind: "text", text: "MEDIA", x: 300, y: 332, fontSize: 168, fontFamily: "Anton, Impact, sans-serif", fontWeight: "bold", fill: "#FF5B1F", originX: "center", originY: "center", charSpacing: -15 },
+    { kind: "rect", x: 300, y: 422, width: 320, height: 340, rx: 10, fill: "#1E1D1B", stroke: "#121210", strokeWidth: 4, originX: "center", originY: "center" },
+    { kind: "text", text: "DROP PORTRAIT", x: 300, y: 422, fontSize: 16, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#F1EFEA", originX: "center", originY: "center", charSpacing: 110 },
+    { kind: "rect", x: 300, y: 356, width: 256, height: 36, fill: "#9B5CFF", angle: -4, originX: "center", originY: "center" },
+    { kind: "rect", x: 472, y: 610, width: 146, height: 30, fill: "#9B5CFF", angle: -18, originX: "center", originY: "center" },
+    { kind: "text", text: "HAND DRAWN // STUDIO 26", x: 300, y: 694, fontSize: 13, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#121210", originX: "center", originY: "center", charSpacing: 130 },
+  ]),
+
+  makeTemplate("tpl-viral-shape-soul", "Shape of a Soul", "Viral", "#0E0E0D", [
+    { kind: "circle", x: 300, y: 375, radius: 220, fill: "#E5D8C1" },
+    { kind: "text", text: "THE", x: 48, y: 122, fontSize: 116, fontFamily: "Dela Gothic One, sans-serif", fontWeight: "bold", fill: "#E5D8C1", originX: "left", originY: "center" },
+    { kind: "text", text: "SHAPE", x: 300, y: 266, fontSize: 116, fontFamily: "Dela Gothic One, sans-serif", fontWeight: "bold", fill: "#0E0E0D", originX: "center", originY: "center" },
+    { kind: "text", text: "OF A", x: 300, y: 446, fontSize: 112, fontFamily: "Dela Gothic One, sans-serif", fontWeight: "bold", fill: "#0E0E0D", originX: "center", originY: "center" },
+    { kind: "text", text: "SOUL", x: 48, y: 610, fontSize: 128, fontFamily: "Dela Gothic One, sans-serif", fontWeight: "bold", fill: "#E5D8C1", originX: "left", originY: "center" },
+    { kind: "text", text: "CANNOT BE DEFINED", x: 548, y: 678, fontSize: 11, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#E5D8C1", originX: "right", originY: "center", charSpacing: 110 },
+  ]),
+
+  makeTemplate("tpl-viral-brutalist-concrete", "Brutalist Concrete", "Viral", "#EDEBE4", [
+    { kind: "rect", x: 204, y: 375, width: 196, height: 750, fill: "#FFD200", originX: "center", originY: "center" },
+    { kind: "circle", x: 382, y: 370, radius: 190, fill: "#0044CC" },
+    { kind: "line", x1: 36, y1: 42, x2: 564, y2: 42, stroke: "#121210", strokeWidth: 2 },
+    { kind: "text", text: "2027 // VISUAL DIRECTIONS", x: 42, y: 74, fontSize: 15, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center", charSpacing: 90 },
+    { kind: "text", text: "BRUTALIST", x: 38, y: 192, fontSize: 112, fontFamily: "Anton, Impact, sans-serif", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center" },
+    { kind: "text", text: "GRAPHICS", x: 38, y: 300, fontSize: 112, fontFamily: "Anton, Impact, sans-serif", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center" },
+    { kind: "rect", x: 274, y: 556, width: 296, height: 244, fill: "#181816", originX: "center", originY: "center" },
+    { kind: "text", text: "DROP ARCHITECTURE", x: 274, y: 556, fontSize: 14, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#EDEBE4", originX: "center", originY: "center", charSpacing: 90 },
+    { kind: "circle", x: 492, y: 604, radius: 64, fill: "#FFD200", stroke: "#121210", strokeWidth: 3 },
+  ]),
+
+  makeTemplate("tpl-viral-genz-street", "Gen-Z Streetwear", "Viral", "#F6F7FA", [
+    { kind: "rect", x: 34, y: 470, width: 42, height: 42, fill: "#1255CC", originX: "center", originY: "center" },
+    { kind: "rect", x: 34, y: 554, width: 42, height: 42, fill: "#1255CC", originX: "center", originY: "center" },
+    { kind: "rect", x: 34, y: 638, width: 42, height: 42, fill: "#1255CC", originX: "center", originY: "center" },
+    { kind: "rect", x: 256, y: 122, width: 320, height: 64, fill: "#DDF542", originX: "center", originY: "center", angle: -1.5 },
+    { kind: "text", text: "don't be", x: 256, y: 122, fontSize: 44, fontFamily: "Silkscreen, monospace", fontWeight: "bold", fill: "#121210", originX: "center", originY: "center" },
+    { kind: "text", text: "LIKE REST", x: 300, y: 222, fontSize: 64, fontFamily: "Silkscreen, monospace", fontWeight: "bold", fill: "#1255CC", originX: "center", originY: "center" },
+    { kind: "text", text: "OF THEM", x: 248, y: 298, fontSize: 58, fontFamily: "Silkscreen, monospace", fontWeight: "bold", fill: "#1255CC", originX: "center", originY: "center" },
+    { kind: "rect", x: 332, y: 544, width: 330, height: 290, rx: 16, fill: "#E5E7EB", stroke: "#121210", strokeWidth: 3, originX: "center", originY: "center" },
+    { kind: "text", text: "DROP CUTOUT PHOTO", x: 332, y: 544, fontSize: 15, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#121210", originX: "center", originY: "center", charSpacing: 90 },
+    { kind: "circle", x: 112, y: 616, radius: 34, fill: "#FFFFFF", stroke: "#121210", strokeWidth: 2 },
+    { kind: "text", text: "BE YOU", x: 112, y: 616, fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#121210", originX: "center", originY: "center" },
+  ]),
+
   makeTemplate("tpl-swiss-identity", "Swiss Identity", "Swiss", "#F4F0E6", [
     { kind: "text", text: "DROP FRAME STUDIO — POSTER SERIES N°01", x: 40, y: 36, fontSize: 12, fontFamily: "IBM Plex Mono, monospace", fontWeight: "bold", fill: "#121210", originX: "left", originY: "center", charSpacing: 110 },
     { kind: "line", x1: 40, y1: 58, x2: 560, y2: 58, stroke: "#121210", strokeWidth: 2 },

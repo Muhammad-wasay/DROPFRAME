@@ -23,6 +23,7 @@ interface PosterModalProps {
   onClose: () => void;
   onStep: (direction: -1 | 1) => void;
   onEditInStudio: (poster: PosterCatalogItem) => void;
+  onUsePrompt?: (poster: PosterCatalogItem) => void;
 }
 
 const STAGE_W = 860;
@@ -37,6 +38,7 @@ export function PosterModal({
   onClose,
   onStep,
   onEditInStudio,
+  onUsePrompt,
 }: PosterModalProps) {
   const [copied, setCopied] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -182,27 +184,27 @@ export function PosterModal({
         </p>
 
         <div
-          className="rounded-lg border border-paper-2/15 bg-ink/70 p-3"
+          className="rounded-xl border border-sun/35 bg-ink/85 p-3"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-sun">
-              Prompt Recipe
+            <span className="font-mono text-[10px] font-bold tracking-wider text-sun uppercase">
+              Detailed Recreation Prompt
             </span>
             <button
               type="button"
               onClick={handleCopyPrompt}
-              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-paper-2 hover:text-sun"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-paper-2/15 px-2.5 py-1 text-[10px] font-bold text-paper-2 transition-colors hover:bg-sun hover:text-ink"
             >
               {copied ? (
-                <Check className="h-3 w-3 text-sun" />
+                <Check className="h-3 w-3 text-current" />
               ) : (
                 <Copy className="h-3 w-3" />
               )}
-              {copied ? "Copied" : "Copy"}
+              {copied ? "Copied!" : "Copy Prompt"}
             </button>
           </div>
-          <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-paper-2/75">
+          <p className="mt-2 max-h-[180px] overflow-y-auto pr-1 font-mono text-xs leading-relaxed text-paper-2/90">
             {poster.promptRecipe}
           </p>
         </div>
@@ -212,16 +214,32 @@ export function PosterModal({
         className="mt-3 flex items-center gap-2 border-t border-paper-2/15 pt-3"
         onPointerDown={(e) => e.stopPropagation()}
       >
+        {onUsePrompt ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onUsePrompt(poster);
+            }}
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-sun px-3 py-2 text-xs font-bold text-ink transition-colors hover:bg-accent hover:text-paper-2 whitespace-nowrap"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Generate Similar
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onEditInStudio(poster);
           }}
-          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-sun px-3 py-2 text-xs font-bold text-ink transition-colors hover:bg-accent hover:text-paper-2 whitespace-nowrap"
+          className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+            onUsePrompt
+              ? "border border-paper-2/25 bg-paper-2/10 text-paper-2 hover:bg-paper-2/20"
+              : "flex-1 bg-sun text-ink hover:bg-accent hover:text-paper-2"
+          }`}
         >
-          <Sparkles className="h-3.5 w-3.5" />
-          Edit in Studio
+          {onUsePrompt ? "Edit" : "Edit in Studio"}
         </button>
         <button
           type="button"
