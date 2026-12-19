@@ -1,0 +1,19 @@
+<svg width="600" height="750" viewBox="0 0 600 750" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="750" fill="#121210"/>
+  <!-- Subtle Grid -->
+  <path d="M0 150H600M0 300H600M0 450H600M0 600H600M150 0V750M300 0V750M450 0V750" stroke="#FDFCFA" stroke-opacity="0.08" stroke-width="1"/>
+  <!-- Wireframe Globe -->
+  <circle cx="330" cy="430" r="170" stroke="#FDFCFA" stroke-width="3" stroke-opacity="0.85"/>
+  <ellipse cx="330" cy="430" rx="85" ry="170" stroke="#FDFCFA" stroke-width="2" stroke-opacity="0.6"/>
+  <ellipse cx="330" cy="430" rx="170" ry="62" stroke="#FDFCFA" stroke-width="2" stroke-opacity="0.6"/>
+  <line x1="160" y1="430" x2="500" y2="430" stroke="#FDFCFA" stroke-width="2" stroke-opacity="0.6"/>
+  <!-- Acid Lime Pill Badge -->
+  <ellipse cx="420" cy="515" rx="95" ry="42" fill="#E9F536"/>
+  <text x="355" y="523" fill="#121210" font-family="monospace" font-size="22" font-weight="700">FUTURE 26</text>
+  <!-- Top Headline -->
+  <text x="48" y="135" fill="#FDFCFA" font-family="sans-serif" font-size="82" font-weight="900">DESIGN</text>
+  <text x="48" y="218" fill="#FDFCFA" font-family="sans-serif" font-size="82" font-weight="900">TRENDS</text>
+  <!-- Crosshairs -->
+  <path d="M510 80V120M490 100H530" stroke="#E9F536" stroke-width="3"/>
+  <text x="48" y="690" fill="#FDFCFA" font-family="monospace" font-size="18" opacity="0.75">VOL. 02 // VISUAL CULTURE</text>
+</svg>

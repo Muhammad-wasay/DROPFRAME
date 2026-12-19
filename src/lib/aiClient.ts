@@ -5,10 +5,10 @@ const WORKER_STORAGE_KEY = "dropframe_worker_url";
 export type GenerateArtworkResult =
   | { ok: true; dataUrl: string }
   | {
-      ok: false;
-      code: "NOT_CONFIGURED" | "NETWORK" | "SERVER";
-      message: string;
-    };
+    ok: false;
+    code: "NOT_CONFIGURED" | "NETWORK" | "SERVER";
+    message: string;
+  };
 
 export function getSavedWorkerUrl(): string {
   if (typeof window !== "undefined") {
@@ -33,11 +33,79 @@ export function saveWorkerUrl(url: string): void {
 
 export function buildStylePrompt(
   style: PosterStyleConfig,
-  userPrompt: string
+  userPrompt: string,
+  referenceHint?: string
 ): string {
   const subject = userPrompt.trim();
-  const baseSubject = subject.length > 0 ? subject : "editorial streetwear subject";
+  const baseSubject = subject.length > 0 ? subject : "bold abstract graphic poster";
+  const hint = referenceHint?.trim();
+
+  if (hint) {
+    // Strip human/portrait words from referenceHint when the user did NOT ask for a human
+    const asksForHuman =
+      /\b(person|portrait|human|girl|boy|man|woman|model|face|fashion|athlete|skater|runner|character|anime)\b/i.test(
+        baseSubject
+      );
+    const cleanedHint = asksForHuman
+      ? hint
+      : hint
+          .replace(
+            /\b(street\s+fashion\s+portrait|flash\s+portrait|streetwear\s+portrait|editorial\s+portrait|studio\s+portrait|portrait|fashion\s+model|model|human|face|woman|man|girl|boy|athlete|skater|runner|character)\b/gi,
+            "graphic composition"
+          )
+          .replace(/\s+/g, " ")
+          .trim();
+    const noHumanRule = asksForHuman
+      ? ""
+      : " Do NOT add any human, person, face, portrait, or silhouette unless explicitly requested.";
+    return `Create a 100% original, unique poster artwork featuring: ${baseSubject}. Take only loose visual inspiration (mood, color palette, texture, and lighting) from: ${cleanedHint}.${noHumanRule} Do NOT copy, recreate, or duplicate the reference scene or layout — invent a fresh composition. Composition rule: strictly no text, no words, no letters, no typography, no logos, no watermarks.`;
+  }
   return `${baseSubject}. Style direction: ${style.aiPromptTemplate}. Composition rule: strictly no text, no words, no letters, no typography, no logos, no watermarks.`;
+}
+
+export async function generateObjectGraphic(
+  objectPrompt: string
+): Promise<GenerateArtworkResult> {
+  const clean = objectPrompt.trim();
+  if (!clean) {
+    return {
+      ok: false,
+      code: "NOT_CONFIGURED",
+      message: "Describe the object or sticker you want AI to add.",
+    };
+  }
+  const fullPrompt = `Single isolated graphic design sticker object: ${clean}. Centered on a clean solid white background, bold graphic illustration style, crisp edges, strictly no text, no words, no watermarks.`;
+  try {
+    const response = await fetch("/api/generate-poster", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: fullPrompt,
+        width: 512,
+        height: 512,
+      }),
+    });
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") ?? "";
+      if (contentType.includes("application/json")) {
+        const payload = (await response.json()) as {
+          imageDataUrl?: string;
+        };
+        if (payload.imageDataUrl) {
+          const { removeSolidBackground } = await import("./bgRemove");
+          const cutout = await removeSolidBackground(payload.imageDataUrl);
+          return { ok: true, dataUrl: cutout };
+        }
+      }
+    }
+  } catch {
+    // Fall through to Pollinations free fallback
+  }
+
+  const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=512&height=512&nologo=true`;
+  const { removeSolidBackground } = await import("./bgRemove");
+  const cutout = await removeSolidBackground(fallbackUrl);
+  return { ok: true, dataUrl: cutout };
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -58,45 +126,74 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 export async function generatePosterArtwork(
   style: PosterStyleConfig,
   userPrompt: string,
-  explicitWorkerUrl?: string
+  explicitWorkerUrl?: string,
+  referenceHint?: string,
+  aspect: "2:3" | "4:5" | "1:1" = "2:3",
+  transparentCutout = false
 ): Promise<GenerateArtworkResult> {
-  const endpoint = (explicitWorkerUrl ?? getSavedWorkerUrl()).trim();
-  if (!endpoint) {
-    return {
-      ok: false,
-      code: "NOT_CONFIGURED",
-      message:
-        "No Cloudflare AI Worker URL is connected yet. Paste your free Cloudflare Worker URL below, or upload any photo from your device.",
-    };
+  let targetEndpoint = "/api/generate-poster";
+
+  if (explicitWorkerUrl !== undefined) {
+    const trimmed = explicitWorkerUrl.trim();
+    if (!trimmed) {
+      return {
+        ok: false,
+        code: "NOT_CONFIGURED",
+        message: "AI artwork service is not configured yet.",
+      };
+    }
+    try {
+      targetEndpoint = new URL(trimmed).toString();
+    } catch {
+      return {
+        ok: false,
+        code: "NOT_CONFIGURED",
+        message: "AI service endpoint must be a valid URL.",
+      };
+    }
   }
 
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(endpoint);
-  } catch {
-    return {
-      ok: false,
-      code: "NOT_CONFIGURED",
-      message: "Worker URL must be a valid https:// address.",
-    };
-  }
+  const basePrompt = buildStylePrompt(style, userPrompt, referenceHint);
+  const finalPrompt = transparentCutout
+    ? `Isolated single subject cutout: ${userPrompt.trim() || "stylized character"}. Pure flat solid #FFFFFF white background only, zero background scenery, zero studio gradient, zero floor shadow, crisp high-contrast subject silhouette, strictly no text, no words, no watermarks.`
+    : basePrompt;
+
+  const sizeMap: Record<"2:3" | "4:5" | "1:1", { width: number; height: number }> = {
+    "2:3": { width: 768, height: 1024 },
+    "4:5": { width: 768, height: 960 },
+    "1:1": { width: 896, height: 896 },
+  };
+  const { width, height } = sizeMap[aspect];
+
+  const maybeCutout = async (src: string): Promise<string> => {
+    if (!transparentCutout) return src;
+    const { removeSolidBackground } = await import("./bgRemove");
+    return removeSolidBackground(src, 52);
+  };
 
   try {
-    const response = await fetch(parsedUrl.toString(), {
+    const response = await fetch(targetEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        prompt: buildStylePrompt(style, userPrompt),
-        width: 768,
-        height: 1024,
+        prompt: finalPrompt,
+        width,
+        height,
       }),
     });
 
     if (!response.ok) {
+      if (explicitWorkerUrl === undefined) {
+        const rawUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&nologo=true`;
+        return {
+          ok: true,
+          dataUrl: await maybeCutout(rawUrl),
+        };
+      }
       return {
         ok: false,
         code: "SERVER",
-        message: `AI worker returned status ${response.status}. Check your Cloudflare Workers AI binding.`,
+        message: `Artwork generator returned status ${response.status}. Please try again.`,
       };
     }
 
@@ -107,7 +204,7 @@ export async function generatePosterArtwork(
         error?: string;
       };
       if (payload.imageDataUrl) {
-        return { ok: true, dataUrl: payload.imageDataUrl };
+        return { ok: true, dataUrl: await maybeCutout(payload.imageDataUrl) };
       }
       return {
         ok: false,
@@ -118,12 +215,19 @@ export async function generatePosterArtwork(
 
     const blob = await response.blob();
     const dataUrl = await blobToDataUrl(blob);
-    return { ok: true, dataUrl };
+    return { ok: true, dataUrl: await maybeCutout(dataUrl) };
   } catch {
+    if (explicitWorkerUrl === undefined) {
+      const rawUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&nologo=true`;
+      return {
+        ok: true,
+        dataUrl: await maybeCutout(rawUrl),
+      };
+    }
     return {
       ok: false,
       code: "NETWORK",
-      message: "Could not reach the Cloudflare Worker URL. Verify CORS and network access.",
+      message: "Could not reach the AI artwork service. Please try again in a moment.",
     };
   }
 }

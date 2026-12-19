@@ -8,11 +8,26 @@
 }
 
 .specimen-xerox {
-  filter: grayscale(100%) contrast(155%) brightness(96%);
+  filter: grayscale(100%) contrast(175%) brightness(95%);
 }
 
 .specimen-riso-img {
-  filter: grayscale(100%) contrast(135%);
+  filter: grayscale(100%) contrast(155%);
+  mix-blend-mode: multiply;
+}
+
+.specimen-print-finish {
+  position: relative;
+}
+
+.specimen-print-finish::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(18, 18, 16, 0.16) 0.75px, transparent 0.75px);
+  background-size: 6px 6px;
+  opacity: 0.38;
   mix-blend-mode: multiply;
 }
 

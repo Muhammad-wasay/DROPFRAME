@@ -1,0 +1,15 @@
+<svg width="600" height="750" viewBox="0 0 600 750" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="750" fill="#1D4ED8"/>
+  <!-- Sun Yellow & Vermilion Pop Shapes -->
+  <circle cx="430" cy="210" r="145" fill="#F4C430"/>
+  <rect x="44" y="400" width="512" height="280" rx="16" fill="#FDFCFA" stroke="#121210" stroke-width="6"/>
+  <!-- Bold Pop Type -->
+  <text x="48" y="140" fill="#FDFCFA" font-family="sans-serif" font-size="94" font-weight="900">NEXT</text>
+  <text x="48" y="232" fill="#FDFCFA" font-family="sans-serif" font-size="94" font-weight="900">WAVE</text>
+  <!-- Inside Card -->
+  <text x="76" y="490" fill="#121210" font-family="sans-serif" font-size="64" font-weight="900">STAY</text>
+  <text x="76" y="565" fill="#E63B2E" font-family="sans-serif" font-size="64" font-weight="900">CURIOUS*</text>
+  <text x="78" y="636" fill="#121210" font-family="monospace" font-size="22" font-weight="700">POP ARCHIVE // 2026</text>
+  <!-- Starburst -->
+  <path d="M475 560L486 594L520 582L498 610L526 632L490 634L484 670L466 638L432 648L452 618L428 592L464 596L475 560Z" fill="#E63B2E" stroke="#121210" stroke-width="4"/>
+</svg>

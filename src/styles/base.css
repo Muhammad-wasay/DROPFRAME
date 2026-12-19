@@ -35,6 +35,13 @@ a:active {
 }
 
 .graph-paper-bg {
+  --color-accent: #E63B2E;
+  --color-accent-2: #C62E22;
+  --color-sun: #F4C430;
+  --color-cobalt: #1D4ED8;
+  --color-ink: #121210;
+  --color-paper: #F7F6F2;
+  --color-paper-2: #FDFCFA;
   background-color: var(--color-paper);
   background-image:
     linear-gradient(to right, var(--color-grid-minor) 1px, transparent 1px),
@@ -57,10 +64,13 @@ a:active {
   -webkit-text-stroke: 3px var(--color-ink);
   paint-order: stroke fill;
   text-shadow: 0 5px 0 var(--color-ink), 5px 9px 0 var(--color-sun);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  transform-origin: center bottom;
-  cursor: default;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+  cursor: pointer;
   user-select: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
 
 .bubble-hero-char-accent {
@@ -68,9 +78,36 @@ a:active {
   text-shadow: 0 5px 0 var(--color-ink), 5px 9px 0 var(--color-accent);
 }
 
-.bubble-hero-char:hover,
-.bubble-hero-char:focus-visible {
-  transform: translate3d(0, -18px, 0) scale(1.06);
+.bubble-hero-char:active {
+  transform: scale3d(1.22, 0.74, 1);
+}
+
+@keyframes jellyGiggle {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  20% {
+    transform: scale3d(1.28, 0.72, 1) rotate(-3deg);
+  }
+  38% {
+    transform: scale3d(0.82, 1.24, 1) rotate(3deg);
+  }
+  54% {
+    transform: scale3d(1.16, 0.86, 1) rotate(-2deg);
+  }
+  70% {
+    transform: scale3d(0.93, 1.09, 1) rotate(1.5deg);
+  }
+  85% {
+    transform: scale3d(1.05, 0.96, 1) rotate(-0.5deg);
+  }
+  100% {
+    transform: scale3d(1, 1, 1) rotate(0deg);
+  }
+}
+
+.bubble-hero-char-jelly {
+  animation: jellyGiggle 680ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .df-logo-mark {
@@ -144,16 +181,85 @@ a:active {
   animation: modalReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes heroFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(-4.5deg);
+  }
+}
+
+@keyframes heroFloatRight {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(6deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(4.5deg);
+  }
+}
+
+.hero-float-left {
+  animation: heroFloatSlow 6s ease-in-out infinite;
+}
+
+.hero-float-right {
+  animation: heroFloatRight 7s ease-in-out infinite;
+}
+
+@keyframes navFlipReappear {
+  0% {
+    opacity: 1;
+    transform: perspective(500px) rotateX(0deg);
+  }
+  45% {
+    opacity: 0;
+    transform: perspective(500px) rotateX(-180deg);
+  }
+  55% {
+    opacity: 0;
+    transform: perspective(500px) rotateX(180deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(500px) rotateX(0deg);
+  }
+}
+
+.nav-flip-text {
+  animation: navFlipReappear 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: center center;
+}
+
+.nav-flip-hover {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+}
+
+.nav-link-btn:hover .nav-flip-hover {
+  transform: perspective(500px) rotateX(18deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   button:active,
   a:active,
   .df-logo-mark,
   .df-logo-mark:hover,
   .bubble-hero-char,
-  .bubble-hero-char:hover,
-  .bubble-hero-char:focus-visible {
+  .bubble-hero-char:active,
+  .nav-flip-hover,
+  .nav-link-btn:hover .nav-flip-hover {
     transform: none;
     transition: none;
+  }
+
+  .bubble-hero-char-jelly,
+  .hero-float-left,
+  .hero-float-right,
+  .nav-flip-text {
+    animation: none;
   }
 
   .poster-marquee-track-left,

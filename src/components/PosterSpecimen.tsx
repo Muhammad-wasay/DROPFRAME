@@ -16,11 +16,11 @@ export function PosterSpecimen({
 
   if (poster.treatment === "raw-svg" || poster.isUserAdded) {
     return (
-      <div className="aspect-[3/4] w-full overflow-hidden rounded-sm bg-paper-3">
+      <div className="specimen-print-finish aspect-[3/4] w-full overflow-hidden border border-ink/15 bg-paper-3">
         <img
           src={poster.image}
           alt={poster.title}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover contrast-105 saturate-110"
           decoding="async"
         />
       </div>

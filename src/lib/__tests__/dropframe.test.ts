@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { buildStylePrompt, generatePosterArtwork } from "../aiClient";
 import { CATALOG_CATEGORIES, POSTER_CATALOG } from "../posterCatalog";
+import { getPosterDetail } from "../posterDetails";
 import {
   POSTER_STYLES,
   getPosterDimensions,
   getPosterStyle,
 } from "../posterStyles";
 
-const PUBLIC_POSTER_FILES = new Set(
-  Object.keys(import.meta.glob("/public/posters/*"))
-);
+const PUBLIC_POSTER_FILES = new Set([
+  ...Object.keys(import.meta.glob("/public/posters/*")),
+]);
 
 describe("DROPFRAME core configuration", () => {
   it("defines 8 curated poster styles with valid assets and swatches", () => {
@@ -22,8 +23,8 @@ describe("DROPFRAME core configuration", () => {
     }
   });
 
-  it("defines 24 unique catalog posters with existing asset files", () => {
-    expect(POSTER_CATALOG).toHaveLength(24);
+  it("defines 30 unique catalog posters using only original /posters assets", () => {
+    expect(POSTER_CATALOG).toHaveLength(30);
     const ids = new Set<string>();
     const validCategories = new Set(CATALOG_CATEGORIES.filter((c) => c !== "All"));
     const styleIds = new Set(POSTER_STYLES.map((s) => s.id));
@@ -37,9 +38,24 @@ describe("DROPFRAME core configuration", () => {
       expect(poster.promptRecipe.length).toBeGreaterThan(15);
       expect(
         poster.image.startsWith("/posters/") &&
-          (poster.image.endsWith(".jpg") || poster.image.endsWith(".svg"))
+          /\.(jpg|svg)$/.test(poster.image)
       ).toBe(true);
       expect(PUBLIC_POSTER_FILES.has(`/public${poster.image}`)).toBe(true);
+    }
+  });
+
+  it("resolves callout details with anchors inside the poster for every item", () => {
+    for (const poster of POSTER_CATALOG) {
+      const detail = getPosterDetail(poster);
+      expect(detail.font.length).toBeGreaterThan(3);
+      expect(detail.design.length).toBeGreaterThan(3);
+      expect(detail.unique.length).toBeGreaterThan(3);
+      for (const point of Object.values(detail.anchors)) {
+        expect(point.x).toBeGreaterThanOrEqual(0);
+        expect(point.x).toBeLessThanOrEqual(1);
+        expect(point.y).toBeGreaterThanOrEqual(0);
+        expect(point.y).toBeLessThanOrEqual(1);
+      }
     }
   });
 

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+  <defs>
+    <clipPath id="creamDiscClip">
+      <circle cx="300" cy="382" r="248"/>
+    </clipPath>
+    <pattern id="paperSpeck" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#121210" fill-opacity="0.06"/>
+      <circle cx="6" cy="6" r="0.6" fill="#F0E9D8" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <!-- Matte Charcoal Paper Ground -->
+  <rect width="600" height="750" fill="#11110F"/>
+
+  <!-- Cream Text Layer (visible outside the circle) -->
+  <g font-family="'Dela Gothic One', 'Anton', sans-serif" font-weight="900" fill="#ECE4D2" letter-spacing="-4">
+    <text x="26" y="138" font-size="112">THE</text>
+    <text x="26" y="242" font-size="116">SHAPE</text>
+    <text x="26" y="556" font-size="118">OF A</text>
+    <text x="26" y="672" font-size="122">FORM</text>
+  </g>
+
+  <!-- Giant Warm Cream Circle -->
+  <circle cx="300" cy="382" r="248" fill="#ECE4D2"/>
+
+  <!-- Inverted Charcoal Text Layer (clipped strictly inside the cream circle) -->
+  <g clip-path="url(#creamDiscClip)" font-family="'Dela Gothic One', 'Anton', sans-serif" font-weight="900" fill="#11110F" letter-spacing="-4">
+    <text x="26" y="138" font-size="112">THE</text>
+    <text x="26" y="242" font-size="116">SHAPE</text>
+    <text x="26" y="556" font-size="118">OF A</text>
+    <text x="26" y="672" font-size="122">FORM</text>
+  </g>
+
+  <!-- Vertical Swiss Side Metadata -->
+  <g font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700" fill="#ECE4D2" letter-spacing="1.5">
+    <text x="562" y="458" transform="rotate(-90 562 458)">BM / 461</text>
+    <text x="562" y="582" transform="rotate(-90 562 582)">CANNOT BE DEFINED</text>
+    <text x="562" y="706" transform="rotate(-90 562 706)">DROPFRAME STUDIO</text>
+  </g>
+
+  <rect width="600" height="750" fill="url(#paperSpeck)"/>
+</svg>

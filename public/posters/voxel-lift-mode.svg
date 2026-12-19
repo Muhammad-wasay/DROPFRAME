@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+  <rect width="600" height="750" fill="#F4F2EC"/>
+
+  <!-- Huge 8-bit Pixel Red Header -->
+  <g font-family="'Silkscreen', monospace" font-weight="700" fill="#DC1F19" text-anchor="middle">
+    <text x="300" y="114" font-size="118" letter-spacing="4">LIFT</text>
+    <text x="300" y="218" font-size="108" letter-spacing="2">MODE</text>
+  </g>
+
+  <!-- Left Telemetry Column -->
+  <g transform="translate(26, 250)">
+    <rect x="0" y="0" width="44" height="44" fill="#121210"/>
+    <rect x="8" y="8" width="10" height="10" fill="#DC1F19"/>
+    <rect x="26" y="8" width="10" height="10" fill="#38BDF8"/>
+    <rect x="8" y="26" width="10" height="10" fill="#38BDF8"/>
+    <rect x="26" y="26" width="10" height="10" fill="#DC1F19"/>
+    <text x="0" y="68" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" fill="#121210">FLIGHT UNIT /</text>
+    <text x="0" y="84" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" fill="#121210">TEST GRID</text>
+    <text x="0" y="110" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#52504A">MODULAR FRAME</text>
+    <text x="0" y="123" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#52504A">QUAD GUARD SYS</text>
+    <text x="0" y="136" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#52504A">GRID CALIBRATE</text>
+    <text x="0" y="149" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#121210">SYS CHECK: OK</text>
+    <g transform="translate(0, 166)" fill="#121210">
+      <rect x="0" y="0" width="4" height="18"/><rect x="8" y="0" width="2" height="18"/>
+      <rect x="14" y="0" width="6" height="18"/><rect x="24" y="0" width="3" height="18"/>
+      <rect x="31" y="0" width="5" height="18"/><rect x="40" y="0" width="2" height="18"/>
+    </g>
+  </g>
+
+  <!-- Right Spec Strip -->
+  <g transform="translate(534, 248)" font-family="'IBM Plex Mono', monospace">
+    <rect x="0" y="0" width="46" height="292" fill="none" stroke="#121210" stroke-width="2"/>
+    <text x="23" y="22" font-size="9" font-weight="700" fill="#121210" text-anchor="middle">UNIT</text>
+    <text x="23" y="48" font-size="22" font-weight="700" fill="#DC1F19" text-anchor="middle">04</text>
+    <line x1="6" y1="60" x2="40" y2="60" stroke="#121210" stroke-width="1.5"/>
+    <text x="23" y="82" font-size="8" fill="#121210" text-anchor="middle">CLASS</text>
+    <text x="23" y="96" font-size="9" font-weight="700" fill="#121210" text-anchor="middle">X-7</text>
+    <text x="23" y="224" font-size="14" font-weight="700" fill="#121210" text-anchor="middle">A2</text>
+    <text x="23" y="274" font-size="8" fill="#52504A" text-anchor="middle">DATA</text>
+  </g>
+
+  <!-- Crisp Voxel Ground Shadow -->
+  <polygon points="104,552 380,552 466,574 166,574" fill="#121210"/>
+
+  <!-- Isometric Voxel-Inspired Racing Drone -->
+  <g transform="translate(300, 396)">
+    <!-- 4 Ducted Propeller Guards -->
+    <g fill="#FDFCFA" stroke="#121210" stroke-width="10">
+      <ellipse cx="-142" cy="-58" rx="66" ry="38"/>
+      <ellipse cx="104" cy="-98" rx="58" ry="34"/>
+      <ellipse cx="-110" cy="76" rx="74" ry="42"/>
+      <ellipse cx="128" cy="24" rx="68" ry="38"/>
+    </g>
+    <!-- Red & Black Rotor Blades -->
+    <g stroke="#DC1F19" stroke-width="7">
+      <line x1="-184" y1="-58" x2="-100" y2="-58"/>
+      <line x1="68" y1="-98" x2="140" y2="-98"/>
+      <line x1="-156" y1="76" x2="-64" y2="76"/>
+      <line x1="82" y1="24" x2="174" y2="24"/>
+    </g>
+    <!-- Isometric Chassis Body -->
+    <polygon points="-96,24 68,-74 134,-42 -30,56" fill="#FDFCFA" stroke="#121210" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="-58,12 58,-58 98,-38 -18,32" fill="#DC1F19" stroke="#121210" stroke-width="5"/>
+    <polygon points="-96,24 -30,56 -30,86 -96,54" fill="#121210"/>
+    <polygon points="-30,56 134,-42 134,-12 -30,86" fill="#2A2926" stroke="#121210" stroke-width="6"/>
+    <!-- Acid Battery Pack Rear -->
+    <polygon points="48,-82 96,-110 130,-92 82,-64" fill="#A3E635" stroke="#121210" stroke-width="6"/>
+    <!-- Cyan FPV Camera Lens Front -->
+    <rect x="-80" y="28" width="38" height="34" rx="4" fill="#121210"/>
+    <rect x="-71" y="36" width="20" height="18" fill="#38BDF8"/>
+    <rect x="-66" y="40" width="8" height="6" fill="#FDFCFA"/>
+    <!-- Twin Antennas -->
+    <line x1="94" y1="-92" x2="128" y2="-160" stroke="#121210" stroke-width="7" stroke-linecap="square"/>
+    <line x1="42" y1="-102" x2="62" y2="-168" stroke="#121210" stroke-width="7" stroke-linecap="square"/>
+  </g>
+
+  <!-- Bottom Pixel Wordmark -->
+  <text x="300" y="646" font-family="'Silkscreen', monospace" font-size="60" font-weight="700" fill="#121210" text-anchor="middle" letter-spacing="3">LIFT MODE</text>
+
+  <!-- Bottom Technical Spec Grid -->
+  <g transform="translate(24, 670)">
+    <rect x="0" y="0" width="552" height="58" fill="none" stroke="#121210" stroke-width="2"/>
+    <line x1="78" y1="0" x2="78" y2="58" stroke="#121210" stroke-width="1.5"/>
+    <line x1="178" y1="0" x2="178" y2="58" stroke="#121210" stroke-width="1.5"/>
+    <line x1="278" y1="0" x2="278" y2="58" stroke="#121210" stroke-width="1.5"/>
+    <line x1="382" y1="0" x2="382" y2="58" stroke="#121210" stroke-width="1.5"/>
+    <g font-family="'IBM Plex Mono', monospace" fill="#121210">
+      <text x="14" y="22" font-size="10" font-weight="700">ISSUE</text>
+      <text x="14" y="44" font-size="18" font-weight="700">07</text>
+      <text x="94" y="22" font-size="9" fill="#52504A">SPEC</text>
+      <text x="94" y="42" font-size="13" font-weight="700">FU-27X</text>
+      <text x="194" y="22" font-size="9" fill="#52504A">RANGE</text>
+      <text x="194" y="42" font-size="13" font-weight="700">2.4 KM</text>
+      <text x="294" y="22" font-size="9" fill="#52504A">ENDURE</text>
+      <text x="294" y="42" font-size="13" font-weight="700">14 MIN</text>
+    </g>
+    <!-- Mini waveform -->
+    <polyline points="402,30 416,20 428,40 442,14 456,42 470,22 484,36 498,18 514,34 532,26" fill="none" stroke="#DC1F19" stroke-width="3"/>
+  </g>
+</svg>

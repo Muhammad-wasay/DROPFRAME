@@ -1,28 +1,43 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { X } from "lucide-react";
 
+export interface AuthSubmitResult {
+  ok: boolean;
+  message?: string;
+  needsConfirmation?: boolean;
+}
+
 interface AuthModalProps {
   isOpen: boolean;
   initialMode: "login" | "signup";
   onClose: () => void;
-  onComplete: (name: string, email: string) => void;
+  onSubmitAuth: (payload: {
+    mode: "login" | "signup";
+    name: string;
+    email: string;
+    password: string;
+  }) => Promise<AuthSubmitResult>;
 }
 
 export function AuthModal({
   isOpen,
   initialMode,
   onClose,
-  onComplete,
+  onSubmitAuth,
 }: AuthModalProps) {
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setMode(initialMode);
     setError("");
+    setNotice("");
+    setSubmitting(false);
   }, [initialMode, isOpen]);
 
   useEffect(() => {
@@ -36,23 +51,51 @@ export function AuthModal({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setError("");
+    setNotice("");
+
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
       setError("Enter a valid email address.");
       return;
     }
-    if (password.length < 4) {
-      setError("Use at least 4 characters for your password.");
+    if (password.length < 6) {
+      setError("Use at least 6 characters for your password.");
       return;
     }
+
     const resolvedName =
       mode === "signup" && name.trim().length > 0
         ? name.trim()
         : trimmedEmail.split("@")[0] || "Creator";
-    onComplete(resolvedName, trimmedEmail);
-    onClose();
+
+    setSubmitting(true);
+    try {
+      const result = await onSubmitAuth({
+        mode,
+        name: resolvedName,
+        email: trimmedEmail,
+        password,
+      });
+      if (!result.ok) {
+        setError(result.message ?? "Authentication failed. Please try again.");
+        return;
+      }
+      if (result.needsConfirmation) {
+        setNotice(
+          result.message ??
+            "Check your email to confirm your account, then log in."
+        );
+        return;
+      }
+      onClose();
+    } catch {
+      setError("Could not reach the authentication service. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -72,7 +115,8 @@ export function AuthModal({
               {mode === "signup" ? "Create your account" : "Welcome back"}
             </h2>
             <p className="mt-1 text-sm text-ink-2">
-              Studio is open without signing in. Accounts save posters in this browser.
+              Sign in to unlock the full archive, generate AI posters, and sync
+              saved designs to your account.
             </p>
           </div>
           <button
@@ -91,6 +135,7 @@ export function AuthModal({
             onClick={() => {
               setMode("signup");
               setError("");
+              setNotice("");
             }}
             className={`cursor-pointer rounded-sm py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
               mode === "signup"
@@ -105,6 +150,7 @@ export function AuthModal({
             onClick={() => {
               setMode("login");
               setError("");
+              setNotice("");
             }}
             className={`cursor-pointer rounded-sm py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
               mode === "login"
@@ -119,7 +165,10 @@ export function AuthModal({
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {mode === "signup" ? (
             <div>
-              <label htmlFor="auth-name" className="block text-sm font-medium text-ink">
+              <label
+                htmlFor="auth-name"
+                className="block text-sm font-medium text-ink"
+              >
                 Name
               </label>
               <input
@@ -128,13 +177,17 @@ export function AuthModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Wasay"
-                className="mt-1.5 w-full rounded-md border border-rule-2 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
+                disabled={submitting}
+                className="mt-1.5 w-full rounded-md border border-rule-2 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none disabled:opacity-60"
               />
             </div>
           ) : null}
 
           <div>
-            <label htmlFor="auth-email" className="block text-sm font-medium text-ink">
+            <label
+              htmlFor="auth-email"
+              className="block text-sm font-medium text-ink"
+            >
               Email
             </label>
             <input
@@ -143,12 +196,16 @@ export function AuthModal({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@studio.com"
-              className="mt-1.5 w-full rounded-md border border-rule-2 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
+              disabled={submitting}
+              className="mt-1.5 w-full rounded-md border border-rule-2 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none disabled:opacity-60"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-sm font-medium text-ink">
+            <label
+              htmlFor="auth-password"
+              className="block text-sm font-medium text-ink"
+            >
               Password
             </label>
             <input
@@ -156,8 +213,9 @@ export function AuthModal({
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 4 characters"
-              className="mt-1.5 w-full rounded-md border border-rule-2 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
+              placeholder="At least 6 characters"
+              disabled={submitting}
+              className="mt-1.5 w-full rounded-md border border-rule-2 bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none disabled:opacity-60"
             />
           </div>
 
@@ -167,11 +225,27 @@ export function AuthModal({
             </p>
           ) : null}
 
+          {notice ? (
+            <p
+              className="rounded-md border border-ok/40 bg-ok/10 px-3 py-2 text-sm font-medium text-ok"
+              role="status"
+            >
+              {notice}
+            </p>
+          ) : null}
+
           <button
             type="submit"
-            className="w-full cursor-pointer rounded-md bg-ink py-2.5 text-sm font-semibold text-paper-2 transition-colors hover:bg-accent whitespace-nowrap"
+            disabled={submitting}
+            className="w-full cursor-pointer rounded-md bg-ink py-2.5 text-sm font-semibold text-paper-2 transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
           >
-            {mode === "signup" ? "Create account" : "Log in"}
+            {submitting
+              ? mode === "signup"
+                ? "Creating account..."
+                : "Logging in..."
+              : mode === "signup"
+                ? "Create account"
+                : "Log in"}
           </button>
         </form>
       </div>

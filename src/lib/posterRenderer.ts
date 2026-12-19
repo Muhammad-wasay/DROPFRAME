@@ -17,11 +17,12 @@ export interface RenderPosterOptions {
 }
 
 let cachedGrainCanvas: HTMLCanvasElement | null = null;
+let cachedHalftoneCanvas: HTMLCanvasElement | null = null;
 
 function getGrainPatternCanvas(): HTMLCanvasElement | null {
   if (typeof document === "undefined") return null;
   if (cachedGrainCanvas) return cachedGrainCanvas;
-  const size = 160;
+  const size = 180;
   const tile = document.createElement("canvas");
   tile.width = size;
   tile.height = size;
@@ -33,14 +34,86 @@ function getGrainPatternCanvas(): HTMLCanvasElement | null {
   for (let i = 0; i < data.length; i += 4) {
     seed = (seed * 16807) % 2147483647;
     const v = seed % 256;
+    const isSpeckle = v > 224 || v < 26;
     data[i] = v;
-    data[i + 1] = v;
-    data[i + 2] = v;
-    data[i + 3] = 28;
+    data[i + 1] = Math.max(0, v - 6);
+    data[i + 2] = Math.max(0, v - 14);
+    data[i + 3] = isSpeckle ? 54 : 26;
   }
   tctx.putImageData(imgData, 0, 0);
   cachedGrainCanvas = tile;
   return tile;
+}
+
+function getHalftonePatternCanvas(): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  if (cachedHalftoneCanvas) return cachedHalftoneCanvas;
+  const size = 10;
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const tctx = tile.getContext("2d");
+  if (!tctx) return null;
+  tctx.fillStyle = "rgba(18, 18, 16, 0.24)";
+  tctx.beginPath();
+  tctx.arc(size / 2, size / 2, 1.45, 0, Math.PI * 2);
+  tctx.fill();
+  cachedHalftoneCanvas = tile;
+  return tile;
+}
+
+function drawScanlines(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  alpha = 0.09,
+  step = 6
+): void {
+  ctx.save();
+  ctx.fillStyle = `rgba(18, 18, 16, ${alpha})`;
+  for (let y = 0; y < h; y += step) {
+    ctx.fillRect(0, y, w, 2);
+  }
+  ctx.restore();
+}
+
+function drawRegistrationMarks(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  inset: number,
+  color: string,
+  accentHex: string
+): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 0.55;
+  const len = 18;
+  const corners: Array<[number, number, number, number]> = [
+    [inset, inset, 1, 1],
+    [w - inset, inset, -1, 1],
+    [inset, h - inset, 1, -1],
+    [w - inset, h - inset, -1, -1],
+  ];
+  for (const [cx, cy, dx, dy] of corners) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + dx * len, cy);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * len);
+    ctx.stroke();
+  }
+  // Tiny CMYK / ink registration strip at right edge
+  const sw = 10;
+  const sx = w - inset - sw;
+  const sy = Math.round(h * 0.46);
+  const inks = [color, accentHex, "#1D4ED8", "#F4C430"];
+  inks.forEach((ink, idx) => {
+    ctx.fillStyle = ink;
+    ctx.fillRect(sx, sy + idx * (sw + 4), sw, sw);
+  });
+  ctx.restore();
 }
 
 function drawImageCover(
@@ -303,6 +376,38 @@ export function renderPoster({
     }
   }
 
+  // Print-grade overlays: halftone dot matrix, subtle wash, and tactile grain
+  const halftoneTile = getHalftonePatternCanvas();
+  if (halftoneTile) {
+    const htPattern = ctx.createPattern(halftoneTile, "repeat");
+    if (htPattern) {
+      ctx.save();
+      ctx.globalAlpha =
+        style.id === "swiss-manifesto" || style.id === "streetwear-anime"
+          ? 0.42
+          : 0.2;
+      ctx.fillStyle = htPattern;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+  }
+
+  if (style.id === "y2k-pixel-pop" || style.id === "brutalist-glitch") {
+    drawScanlines(ctx, w, h, style.id === "brutalist-glitch" ? 0.14 : 0.08, 6);
+  }
+
+  if (style.id === "editorial-minimal") {
+    ctx.save();
+    ctx.fillStyle = "rgba(234, 226, 214, 0.14)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = style.inkHex;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 2;
+    const frameInset = Math.round(w * 0.035);
+    ctx.strokeRect(frameInset, frameInset, w - frameInset * 2, h - frameInset * 2);
+    ctx.restore();
+  }
+
   // Tactile print grain overlay (cached offscreen pattern)
   if (grainAmount > 0) {
     const tile = getGrainPatternCanvas();
@@ -310,12 +415,20 @@ export function renderPoster({
       const pattern = ctx.createPattern(tile, "repeat");
       if (pattern) {
         ctx.save();
-        ctx.globalAlpha = Math.min(0.65, (grainAmount / 100) * 0.65);
+        ctx.globalAlpha = Math.min(0.82, (grainAmount / 100) * 0.82);
         ctx.fillStyle = pattern;
         ctx.fillRect(0, 0, w, h);
         ctx.restore();
       }
     }
+  }
+
+  if (
+    style.id === "swiss-manifesto" ||
+    style.id === "collage-slice" ||
+    style.id === "film-grain-action"
+  ) {
+    drawRegistrationMarks(ctx, w, h, Math.round(w * 0.03), style.inkHex, accentHex);
   }
 
   if (!showTypography) {
@@ -380,6 +493,9 @@ export function renderPoster({
         maxW
       );
       ctx.font = `700 ${sz}px "Anton", sans-serif`;
+      ctx.fillStyle = "#151513";
+      ctx.fillText(ln, margin + 5, yPos + 5);
+      ctx.fillStyle = accentHex;
       ctx.fillText(ln, margin, yPos);
       yPos += sz * 0.92;
     }
@@ -471,6 +587,8 @@ export function renderPoster({
       maxW
     );
     ctx.font = `700 ${sz1}px "Silkscreen", monospace`;
+    ctx.fillStyle = accentHex;
+    ctx.fillText(topWords, w / 2 + 5, Math.round(h * 0.19) + 5);
     ctx.fillStyle = "#121210";
     ctx.fillText(topWords, w / 2, Math.round(h * 0.19));
 
@@ -484,6 +602,8 @@ export function renderPoster({
         maxW
       );
       ctx.font = `700 ${sz2}px "Silkscreen", monospace`;
+      ctx.fillStyle = "#121210";
+      ctx.fillText(botWords, w / 2 + 6, Math.round(h * 0.30) + 6);
       ctx.fillStyle = accentHex;
       ctx.fillText(botWords, w / 2, Math.round(h * 0.30));
     }
@@ -630,6 +750,10 @@ export function renderPoster({
       w - margin * 2
     );
     ctx.font = `700 ${sz}px "Anton", sans-serif`;
+    ctx.fillStyle = "rgba(34, 211, 238, 0.72)";
+    ctx.fillText(title, w / 2 - 6, Math.round(h * 0.215) - 2);
+    ctx.fillStyle = accentHex;
+    ctx.fillText(title, w / 2 + 6, Math.round(h * 0.215) + 2);
     ctx.fillStyle = "#F5F3EE";
     ctx.fillText(title, w / 2, Math.round(h * 0.215));
 

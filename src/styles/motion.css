@@ -1,0 +1,149 @@
+/* Hallmark · genre: modern-minimal · theme: Paper Grid · posture: warm-paper ink · v2.0.0 */
+
+/* ---------- Loading screen: posters print in with a pixel dissolve ---------- */
+@keyframes loaderRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) rotate(var(--rot)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, var(--dy), 0) rotate(var(--rot)) scale(1);
+  }
+}
+
+@keyframes loaderScan {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes loaderBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.loader-slot {
+  opacity: 0;
+  transform: translate3d(0, var(--dy), 0) rotate(var(--rot));
+  animation: loaderRise 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i) * 110ms);
+}
+
+.loader-scan {
+  animation: loaderScan 1.5s linear infinite;
+  animation-delay: calc(var(--i) * 260ms);
+}
+
+.loader-block {
+  transition: opacity 420ms ease-out;
+  transition-delay: var(--d);
+}
+
+.loader-cursor {
+  animation: loaderBlink 900ms steps(2, jump-none) infinite;
+}
+
+.loader-curtain {
+  transition: transform 760ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.loader-curtain-leave {
+  transform: translate3d(0, -100%, 0);
+}
+
+/* ---------- Hero collage floats (transform only) ---------- */
+@keyframes collageFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--rot));
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotate(calc(var(--rot) + 1.6deg));
+  }
+}
+
+.collage-item {
+  transform: rotate(var(--rot));
+  animation: collageFloat var(--dur, 6.5s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---------- Crossing bands ---------- */
+.band-cross-a {
+  transform: rotate(-3.4deg);
+}
+
+.band-cross-b {
+  transform: rotate(3.4deg);
+}
+
+/* ---------- Poster popup callouts ---------- */
+@keyframes calloutDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes calloutPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.callout-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: calloutDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--cd, 0ms);
+}
+
+.callout-box {
+  opacity: 0;
+  animation: calloutPop 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--cd, 0ms) + 260ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-slot {
+    animation: none;
+    opacity: 1;
+  }
+
+  .loader-scan,
+  .loader-cursor,
+  .collage-item {
+    animation: none;
+  }
+
+  .loader-block,
+  .loader-curtain {
+    transition: none;
+  }
+
+  .callout-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .callout-box {
+    animation: none;
+    opacity: 1;
+  }
+}

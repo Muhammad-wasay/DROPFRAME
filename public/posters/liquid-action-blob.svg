@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+  <defs>
+    <clipPath id="liquidBlobs">
+      <path d="M52,96 C150,48 390,34 494,96 C546,128 486,214 388,224 C290,234 114,226 62,172 C24,132 16,114 52,96 Z"/>
+      <path d="M222,312 C320,226 520,248 560,344 C590,420 486,518 362,482 C238,446 184,344 222,312 Z"/>
+      <path d="M36,286 C112,248 212,278 202,342 C192,404 92,422 42,374 C12,344 8,302 36,286 Z"/>
+      <path d="M46,514 C118,434 282,456 312,566 C338,660 226,716 116,690 C28,668 8,556 46,514 Z"/>
+      <path d="M326,574 C412,516 544,548 552,638 C558,708 456,722 362,684 C296,658 292,598 326,574 Z"/>
+      <ellipse cx="122" cy="76" rx="54" ry="20" transform="rotate(-8 122 76)"/>
+      <ellipse cx="476" cy="238" rx="46" ry="28" transform="rotate(14 476 238)"/>
+      <ellipse cx="298" cy="656" rx="52" ry="24"/>
+    </clipPath>
+  </defs>
+
+  <!-- Warm Cream Stock -->
+  <rect width="600" height="750" fill="#F8EEE2"/>
+
+  <!-- Subtle Ghost Background Typography -->
+  <g font-family="'Anton', Impact, sans-serif" font-weight="900" fill="#0B1F5B" fill-opacity="0.09" text-anchor="middle">
+    <text x="300" y="346" font-size="250" letter-spacing="-4">SPRING</text>
+    <text x="300" y="652" font-size="240" letter-spacing="-4">ACTION</text>
+  </g>
+
+  <!-- Vermilion Organic Liquid Blobs -->
+  <g fill="#FF2D0A">
+    <path d="M52,96 C150,48 390,34 494,96 C546,128 486,214 388,224 C290,234 114,226 62,172 C24,132 16,114 52,96 Z"/>
+    <path d="M222,312 C320,226 520,248 560,344 C590,420 486,518 362,482 C238,446 184,344 222,312 Z"/>
+    <path d="M36,286 C112,248 212,278 202,342 C192,404 92,422 42,374 C12,344 8,302 36,286 Z"/>
+    <path d="M46,514 C118,434 282,456 312,566 C338,660 226,716 116,690 C28,668 8,556 46,514 Z"/>
+    <path d="M326,574 C412,516 544,548 552,638 C558,708 456,722 362,684 C296,658 292,598 326,574 Z"/>
+    <ellipse cx="122" cy="76" rx="54" ry="20" transform="rotate(-8 122 76)"/>
+    <ellipse cx="476" cy="238" rx="46" ry="28" transform="rotate(14 476 238)"/>
+    <ellipse cx="298" cy="656" rx="52" ry="24"/>
+  </g>
+
+  <!-- Deep Navy Typography Clipped Inside Vermilion Liquid Blobs -->
+  <g clip-path="url(#liquidBlobs)" font-family="'Anton', Impact, sans-serif" font-weight="900" fill="#0B1F5B" text-anchor="middle">
+    <text x="300" y="346" font-size="250" letter-spacing="-4">SPRING</text>
+    <text x="300" y="652" font-size="240" letter-spacing="-4">ACTION</text>
+  </g>
+
+  <!-- Crisp Accent Sub-Word -->
+  <text x="488" y="422" font-family="'Anton', sans-serif" font-size="54" fill="#0B1F5B" text-anchor="middle">INTO</text>
+
+  <!-- Editorial Footer Metadata -->
+  <g font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" fill="#121210">
+    <text x="36" y="724">SPRING [V.] // 2026.01</text>
+    <text x="564" y="724" text-anchor="end">DROPFRAME LIQUID SERIES</text>
+  </g>
+</svg>

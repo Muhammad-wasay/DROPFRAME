@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+  <defs>
+    <pattern id="xeroxGrain" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#141412"/>
+      <circle cx="2" cy="2" r="0.9" fill="#F7F6F2" fill-opacity="0.06"/>
+      <circle cx="6" cy="5" r="0.8" fill="#FF2E88" fill-opacity="0.07"/>
+    </pattern>
+    <filter id="sprayBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="sprayEdge" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="750" fill="url(#xeroxGrain)"/>
+
+  <!-- Neon spray mist glows -->
+  <circle cx="195" cy="270" r="165" fill="#FF2E88" fill-opacity="0.45" filter="url(#sprayBlur)"/>
+  <circle cx="420" cy="430" r="150" fill="#C8FF00" fill-opacity="0.38" filter="url(#sprayBlur)"/>
+
+  <!-- Gritty stencil frame -->
+  <rect x="26" y="26" width="548" height="698" fill="none" stroke="#F7F6F2" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="16 8"/>
+
+  <!-- Diagonal street tape stripes -->
+  <g transform="rotate(-7 300 180)">
+    <rect x="-40" y="128" width="680" height="74" fill="#FF2E88" filter="url(#sprayEdge)"/>
+    <text x="300" y="178" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="700" fill="#141412" text-anchor="middle" letter-spacing="8">NO PERMISSION // STREET ZINE //</text>
+  </g>
+
+  <!-- Central spray-stencil emblem -->
+  <g transform="translate(300, 382)" filter="url(#sprayEdge)">
+    <circle r="142" fill="#141412" stroke="#C8FF00" stroke-width="10"/>
+    <circle r="110" fill="none" stroke="#FF2E88" stroke-width="5" stroke-dasharray="22 12"/>
+    <line x1="-170" y1="0" x2="170" y2="0" stroke="#F7F6F2" stroke-width="4"/>
+    <line x1="0" y1="-170" x2="0" y2="170" stroke="#F7F6F2" stroke-width="4"/>
+    <!-- Bold stencil X -->
+    <path d="M -64 -64 L 64 64 M 64 -64 L -64 64" stroke="#C8FF00" stroke-width="24" stroke-linecap="square"/>
+  </g>
+
+  <!-- Paint drips -->
+  <g fill="#FF2E88">
+    <rect x="118" y="198" width="10" height="64" rx="5"/>
+    <rect x="136" y="194" width="7" height="36" rx="3.5"/>
+    <rect x="462" y="156" width="11" height="82" rx="5.5"/>
+  </g>
+  <g fill="#C8FF00">
+    <rect x="242" y="518" width="9" height="58" rx="4.5"/>
+    <rect x="364" y="502" width="12" height="74" rx="6"/>
+  </g>
+
+  <!-- Spray dots -->
+  <g fill="#F7F6F2" fill-opacity="0.7">
+    <circle cx="90" cy="340" r="4"/>
+    <circle cx="108" cy="356" r="2.5"/>
+    <circle cx="496" cy="336" r="5"/>
+    <circle cx="514" cy="316" r="3"/>
+    <circle cx="140" cy="490" r="3.5"/>
+    <circle cx="472" cy="496" r="4"/>
+  </g>
+
+  <!-- Xerox headline blocks -->
+  <rect x="42" y="566" width="232" height="92" fill="#C8FF00"/>
+  <text x="158" y="636" font-family="'Anton', 'Impact', sans-serif" font-size="78" fill="#141412" text-anchor="middle" letter-spacing="2">RAW</text>
+
+  <rect x="284" y="566" width="274" height="92" fill="#F7F6F2"/>
+  <text x="421" y="634" font-family="'Anton', 'Impact', sans-serif" font-size="68" fill="#141412" text-anchor="middle" letter-spacing="2">SIGNAL</text>
+
+  <!-- Top and bottom technical marks -->
+  <text x="46" y="72" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="700" fill="#C8FF00" letter-spacing="2">DROPFRAME // STENCIL 09</text>
+  <text x="554" y="72" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="700" fill="#FF2E88" text-anchor="end">ACID PRESS</text>
+  <text x="46" y="698" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#F7F6F2" fill-opacity="0.78" letter-spacing="1.5">SPRAY + XEROX ARCHIVE EDITION</text>
+  <text x="554" y="698" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#C8FF00" text-anchor="end">1200 × 1500 PX</text>
+</svg>
