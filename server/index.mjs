@@ -42,18 +42,118 @@ loadEnvLocal();
 const PORT = Number(process.env.PORT || 4000);
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
 const WORKER_URL = (process.env.VITE_AI_WORKER_URL || "").trim();
-const SUPABASE_URL = (process.env.VITE_SUPABASE_URL || "").trim();
+const SUPABASE_URL = (process.env.VITE_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const SUPABASE_PUBLISHABLE_KEY = (
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY || ""
+).trim();
 
-function setCors(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+const ALLOWED_ORIGINS = new Set([
+  "http://127.0.0.1:5173",
+  "http://localhost:5173",
+  "http://127.0.0.1:4173",
+  "http://localhost:4173",
+]);
+
+if (process.env.ALLOWED_ORIGIN) {
+  for (const item of process.env.ALLOWED_ORIGIN.split(",")) {
+    const trimmed = item.trim();
+    if (trimmed) ALLOWED_ORIGINS.add(trimmed);
+  }
+}
+
+const SAFE_IMAGE_DATA_URL_RE =
+  /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+function isSafeImageDataUrl(val, maxLen) {
+  return (
+    typeof val === "string" &&
+    val.length <= maxLen &&
+    SAFE_IMAGE_DATA_URL_RE.test(val)
+  );
+}
+
+// Simple in-memory per-IP sliding window rate limiter
+const rateBuckets = new Map();
+
+function checkRateLimit(bucketKey, maxRequests, windowMs = 60_000) {
+  const now = Date.now();
+  const prev = rateBuckets.get(bucketKey);
+  if (!prev || now - prev.start >= windowMs) {
+    rateBuckets.set(bucketKey, { count: 1, start: now });
+    return true;
+  }
+  if (prev.count >= maxRequests) {
+    return false;
+  }
+  prev.count += 1;
+  return true;
+}
+
+function getClientIp(req) {
+  const xff = req.headers["x-forwarded-for"];
+  if (typeof xff === "string" && xff.trim()) {
+    return xff.split(",")[0].trim();
+  }
+  return req.socket?.remoteAddress || "127.0.0.1";
+}
+
+function setCors(req, res) {
+  const origin = req.headers.origin;
+  if (typeof origin === "string" && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
 }
 
-function sendJson(res, status, payload) {
-  setCors(res);
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+function isOriginAllowedForMutation(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true; // Direct same-origin/proxy or non-browser request
+  return ALLOWED_ORIGINS.has(origin);
+}
+
+function sendJson(req, res, status, payload) {
+  setCors(req, res);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "X-Content-Type-Options": "nosniff",
+  });
   res.end(JSON.stringify(payload));
+}
+
+async function verifySupabaseToken(req) {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    return { configured: false, userId: null };
+  }
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader !== "string" || !authHeader.startsWith("Bearer ")) {
+    return { configured: true, userId: null };
+  }
+  const token = authHeader.slice("Bearer ".length).trim();
+  if (!token) {
+    return { configured: true, userId: null };
+  }
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!resp.ok) {
+      return { configured: true, userId: null };
+    }
+    const data = await resp.json();
+    const verifiedId =
+      data && typeof data.id === "string" && data.id.trim()
+        ? data.id.trim()
+        : null;
+    return { configured: true, userId: verifiedId };
+  } catch {
+    return { configured: true, userId: null };
+  }
 }
 
 function readJsonBody(req) {
@@ -191,16 +291,17 @@ async function analyzeWithGemini(imageDataUrl, title, category) {
   if (!GEMINI_API_KEY) {
     return { ok: false, reason: "no-gemini-key" };
   }
-  const match = /^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/.exec(
-    String(imageDataUrl || "")
-  );
+  if (!isSafeImageDataUrl(imageDataUrl, 8_000_000)) {
+    return { ok: false, reason: "invalid-data-url" };
+  }
+  const match = /^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/.exec(imageDataUrl);
   if (!match) {
     return { ok: false, reason: "invalid-data-url" };
   }
   const mimeType = match[1];
   const base64Data = match[2];
 
-  const promptText = `Analyze this graphic design poster (title: "${title || "Untitled"}", category: "${category || "Poster"}"). Return ONLY valid JSON with these exact keys (no markdown fences): {"unique":"short 1-sentence hook on what makes the composition stand out","design":"short 1-sentence breakdown of layout, lighting, texture, and hierarchy","font":"short typography recommendation matching the poster","palette":["#RRGGBB","#RRGGBB","#RRGGBB","#RRGGBB"],"contrastLabel":"High contrast"|"Medium contrast"|"Soft contrast"}`;
+  const promptText = `Analyze this graphic design poster (title: "${String(title || "Untitled").slice(0, 80)}", category: "${String(category || "Poster").slice(0, 40)}"). Return ONLY valid JSON with these exact keys (no markdown fences): {"unique":"short 1-sentence hook on what makes the composition stand out","design":"short 1-sentence breakdown of layout, lighting, texture, and hierarchy","font":"short typography recommendation matching the poster","palette":["#RRGGBB","#RRGGBB","#RRGGBB","#RRGGBB"],"contrastLabel":"High contrast"|"Medium contrast"|"Soft contrast"}`;
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
   const resp = await fetch(endpoint, {
@@ -224,8 +325,7 @@ async function analyzeWithGemini(imageDataUrl, title, category) {
     return { ok: false, reason: `gemini-status-${resp.status}` };
   }
   const json = await resp.json();
-  const rawText =
-    json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   if (!rawText) {
     return { ok: false, reason: "empty-response" };
   }
@@ -251,21 +351,33 @@ async function analyzeWithGemini(imageDataUrl, title, category) {
 const server = createServer(async (req, res) => {
   const method = req.method || "GET";
   if (method === "OPTIONS") {
-    setCors(res);
+    setCors(req, res);
     res.writeHead(204);
     res.end();
     return;
   }
 
-  const reqUrl = new URL(req.url || "/", `http://${req.headers.host || `127.0.0.1:${PORT}`}`);
+  if (
+    (method === "POST" || method === "PUT" || method === "DELETE") &&
+    !isOriginAllowedForMutation(req)
+  ) {
+    sendJson(req, res, 403, { error: "Origin not allowed." });
+    return;
+  }
+
+  const reqUrl = new URL(
+    req.url || "/",
+    `http://${req.headers.host || `127.0.0.1:${PORT}`}`
+  );
   const pathname = reqUrl.pathname;
+  const ip = getClientIp(req);
 
   try {
     if (method === "GET" && pathname === "/api/health") {
       const hasGemini = Boolean(GEMINI_API_KEY);
       const hasCloudflare = Boolean(WORKER_URL);
       const hasSupabase = Boolean(SUPABASE_URL);
-      sendJson(res, 200, {
+      sendJson(req, res, 200, {
         ok: true,
         providers: {
           gemini: hasGemini,
@@ -287,12 +399,18 @@ const server = createServer(async (req, res) => {
     }
 
     if (method === "POST" && pathname === "/api/generate-poster") {
+      if (!checkRateLimit(`gen:${ip}`, 20, 60_000)) {
+        sendJson(req, res, 429, {
+          error: "Too many generation requests. Please wait a minute.",
+        });
+        return;
+      }
       const body = await readJsonBody(req);
-      const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+      const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 1200) : "";
       const width = Number(body.width) || 768;
       const height = Number(body.height) || 1024;
       if (!prompt) {
-        sendJson(res, 400, { error: "Prompt is required." });
+        sendJson(req, res, 400, { error: "Prompt is required." });
         return;
       }
 
@@ -300,7 +418,7 @@ const server = createServer(async (req, res) => {
         try {
           const imageDataUrl = await generateWithGemini(prompt);
           if (imageDataUrl) {
-            sendJson(res, 200, { imageDataUrl, provider: "gemini" });
+            sendJson(req, res, 200, { imageDataUrl, provider: "gemini" });
             return;
           }
         } catch (err) {
@@ -319,7 +437,7 @@ const server = createServer(async (req, res) => {
             height
           );
           if (imageDataUrl) {
-            sendJson(res, 200, { imageDataUrl, provider: "cloudflare" });
+            sendJson(req, res, 200, { imageDataUrl, provider: "cloudflare" });
             return;
           }
         } catch (err) {
@@ -330,7 +448,7 @@ const server = createServer(async (req, res) => {
         }
       }
 
-      sendJson(res, 200, {
+      sendJson(req, res, 200, {
         imageUrl: buildPollinationsUrl(prompt, width, height),
         provider: "pollinations",
       });
@@ -338,6 +456,13 @@ const server = createServer(async (req, res) => {
     }
 
     if (method === "POST" && pathname === "/api/analyze-poster") {
+      if (!checkRateLimit(`analyze:${ip}`, 20, 60_000)) {
+        sendJson(req, res, 429, {
+          ok: false,
+          reason: "rate-limited",
+        });
+        return;
+      }
       const body = await readJsonBody(req);
       try {
         const result = await analyzeWithGemini(
@@ -345,66 +470,154 @@ const server = createServer(async (req, res) => {
           body.title,
           body.category
         );
-        sendJson(res, 200, result);
+        sendJson(req, res, 200, result);
       } catch (err) {
         console.warn(
           "[dropframe-api] Vision analysis failed:",
           err instanceof Error ? err.message : String(err)
         );
-        sendJson(res, 200, { ok: false, reason: "analysis-error" });
+        sendJson(req, res, 200, { ok: false, reason: "analysis-error" });
       }
       return;
     }
 
     if (method === "GET" && pathname === "/api/profile") {
-      const userId = (reqUrl.searchParams.get("userId") || "default").trim();
+      const requestedUserId = (reqUrl.searchParams.get("userId") || "").trim();
+      const auth = await verifySupabaseToken(req);
+      if (auth.configured) {
+        if (!auth.userId) {
+          sendJson(req, res, 401, { error: "Authentication required." });
+          return;
+        }
+        if (requestedUserId && requestedUserId !== auth.userId) {
+          sendJson(req, res, 403, { error: "Forbidden." });
+          return;
+        }
+      }
+      const userId = auth.userId || requestedUserId || "default";
       const store = await readStore();
       const profile = store.profiles[userId] || null;
-      sendJson(res, 200, { ok: true, profile });
+      sendJson(req, res, 200, { ok: true, profile });
       return;
     }
 
     if (method === "PUT" && pathname === "/api/profile") {
       const body = await readJsonBody(req);
-      const userId = String(body.userId || "default").trim();
+      const requestedUserId = String(body.userId || "").trim();
+      const auth = await verifySupabaseToken(req);
+      if (auth.configured) {
+        if (!auth.userId) {
+          sendJson(req, res, 401, { error: "Authentication required." });
+          return;
+        }
+        if (requestedUserId && requestedUserId !== auth.userId) {
+          sendJson(req, res, 403, { error: "Forbidden." });
+          return;
+        }
+      }
+      const userId = auth.userId || requestedUserId;
+      if (!userId) {
+        sendJson(req, res, 400, { error: "userId is required." });
+        return;
+      }
+
+      if (
+        body.avatarUrl !== undefined &&
+        body.avatarUrl !== null &&
+        body.avatarUrl !== "" &&
+        !isSafeImageDataUrl(body.avatarUrl, 400_000)
+      ) {
+        sendJson(req, res, 400, { error: "Invalid avatar image format." });
+        return;
+      }
+      if (
+        body.bannerUrl !== undefined &&
+        body.bannerUrl !== null &&
+        body.bannerUrl !== "" &&
+        !isSafeImageDataUrl(body.bannerUrl, 1_200_000)
+      ) {
+        sendJson(req, res, 400, { error: "Invalid banner image format." });
+        return;
+      }
+
       const store = await readStore();
+      const existing = store.profiles[userId] || {};
       const record = {
         userId,
-        name: String(body.name || "").slice(0, 80),
-        role: String(body.role || "Poster Art Director").slice(0, 80),
-        bio: String(body.bio || "").slice(0, 320),
-        website: String(body.website || "").slice(0, 160),
+        name: String(body.name || existing.name || "").slice(0, 80),
+        role: String(body.role || existing.role || "Poster Art Director").slice(
+          0,
+          80
+        ),
+        bio: String(body.bio ?? existing.bio ?? "").slice(0, 320),
+        website: String(body.website ?? existing.website ?? "").slice(0, 160),
         avatarUrl:
-          typeof body.avatarUrl === "string" &&
-          body.avatarUrl.length <= 400_000
-            ? body.avatarUrl
-            : undefined,
+          body.avatarUrl === ""
+            ? undefined
+            : typeof body.avatarUrl === "string"
+              ? body.avatarUrl
+              : existing.avatarUrl,
         bannerUrl:
-          typeof body.bannerUrl === "string" &&
-          body.bannerUrl.length <= 1_200_000
-            ? body.bannerUrl
-            : undefined,
+          body.bannerUrl === ""
+            ? undefined
+            : typeof body.bannerUrl === "string"
+              ? body.bannerUrl
+              : existing.bannerUrl,
         updatedAt: new Date().toISOString(),
       };
       store.profiles[userId] = record;
       await writeStore(store);
-      sendJson(res, 200, { ok: true, profile: record });
+      sendJson(req, res, 200, { ok: true, profile: record });
       return;
     }
 
     if (method === "GET" && pathname === "/api/posters") {
-      const userId = (reqUrl.searchParams.get("userId") || "default").trim();
+      const requestedUserId = (reqUrl.searchParams.get("userId") || "").trim();
+      const auth = await verifySupabaseToken(req);
+      if (auth.configured) {
+        if (!auth.userId) {
+          sendJson(req, res, 401, { error: "Authentication required." });
+          return;
+        }
+        if (requestedUserId && requestedUserId !== auth.userId) {
+          sendJson(req, res, 403, { error: "Forbidden." });
+          return;
+        }
+      }
+      const userId = auth.userId || requestedUserId || "default";
       const store = await readStore();
       const items = Array.isArray(store.posters[userId])
         ? store.posters[userId]
         : [];
-      sendJson(res, 200, { ok: true, posters: items });
+      sendJson(req, res, 200, { ok: true, posters: items });
       return;
     }
 
     if (method === "POST" && pathname === "/api/posters") {
       const body = await readJsonBody(req);
-      const userId = String(body.userId || "default").trim();
+      const requestedUserId = String(body.userId || "").trim();
+      const auth = await verifySupabaseToken(req);
+      if (auth.configured) {
+        if (!auth.userId) {
+          sendJson(req, res, 401, { error: "Authentication required." });
+          return;
+        }
+        if (requestedUserId && requestedUserId !== auth.userId) {
+          sendJson(req, res, 403, { error: "Forbidden." });
+          return;
+        }
+      }
+      const userId = auth.userId || requestedUserId;
+      if (!userId) {
+        sendJson(req, res, 400, { error: "userId is required." });
+        return;
+      }
+      const previewDataUrl = String(body.previewDataUrl || "");
+      if (!isSafeImageDataUrl(previewDataUrl, 4_000_000)) {
+        sendJson(req, res, 400, { error: "Invalid poster image data URL." });
+        return;
+      }
+
       const store = await readStore();
       const existing = Array.isArray(store.posters[userId])
         ? store.posters[userId]
@@ -412,30 +625,30 @@ const server = createServer(async (req, res) => {
       const record = {
         id:
           typeof body.id === "string" && body.id.trim()
-            ? body.id.trim()
+            ? body.id.trim().slice(0, 80)
             : `pst_${Date.now()}`,
-        styleId: String(body.styleId || "film-grain-action"),
+        styleId: String(body.styleId || "film-grain-action").slice(0, 60),
         headline: String(body.headline || "Untitled Poster").slice(0, 120),
         aspect:
           body.aspect === "2:3" || body.aspect === "1:1" || body.aspect === "4:5"
             ? body.aspect
             : "4:5",
-        previewDataUrl: String(body.previewDataUrl || ""),
+        previewDataUrl,
         savedAt: new Date().toISOString(),
       };
-      const updated = [record, ...existing.filter((p) => p.id !== record.id)].slice(
-        0,
-        24
-      );
+      const updated = [
+        record,
+        ...existing.filter((p) => p.id !== record.id),
+      ].slice(0, 24);
       store.posters[userId] = updated;
       await writeStore(store);
-      sendJson(res, 201, { ok: true, poster: record, posters: updated });
+      sendJson(req, res, 201, { ok: true, poster: record, posters: updated });
       return;
     }
 
     if (method === "GET" && pathname === "/api/stars") {
       const store = await readStore();
-      sendJson(res, 200, { ok: true, stars: store.stars });
+      sendJson(req, res, 200, { ok: true, stars: store.stars });
       return;
     }
 
@@ -444,11 +657,19 @@ const server = createServer(async (req, res) => {
       pathname.startsWith("/api/posters/") &&
       pathname.endsWith("/star")
     ) {
+      if (!checkRateLimit(`star:${ip}`, 30, 60_000)) {
+        sendJson(req, res, 429, { error: "Too many star toggles. Slow down." });
+        return;
+      }
       const rawId = pathname.slice(
         "/api/posters/".length,
         pathname.length - "/star".length
       );
-      const id = decodeURIComponent(rawId).trim();
+      const id = decodeURIComponent(rawId).trim().slice(0, 120);
+      if (!id) {
+        sendJson(req, res, 400, { error: "Invalid poster id." });
+        return;
+      }
       const body = await readJsonBody(req);
       const delta = body.delta === -1 ? -1 : 1;
       const store = await readStore();
@@ -456,13 +677,27 @@ const server = createServer(async (req, res) => {
       const next = Math.max(0, current + delta);
       store.stars[id] = next;
       await writeStore(store);
-      sendJson(res, 200, { ok: true, id, stars: next });
+      sendJson(req, res, 200, { ok: true, id, stars: next });
       return;
     }
 
     if (method === "DELETE" && pathname.startsWith("/api/posters/")) {
-      const id = decodeURIComponent(pathname.slice("/api/posters/".length)).trim();
-      const userId = (reqUrl.searchParams.get("userId") || "default").trim();
+      const id = decodeURIComponent(
+        pathname.slice("/api/posters/".length)
+      ).trim();
+      const requestedUserId = (reqUrl.searchParams.get("userId") || "").trim();
+      const auth = await verifySupabaseToken(req);
+      if (auth.configured) {
+        if (!auth.userId) {
+          sendJson(req, res, 401, { error: "Authentication required." });
+          return;
+        }
+        if (requestedUserId && requestedUserId !== auth.userId) {
+          sendJson(req, res, 403, { error: "Forbidden." });
+          return;
+        }
+      }
+      const userId = auth.userId || requestedUserId || "default";
       const store = await readStore();
       const existing = Array.isArray(store.posters[userId])
         ? store.posters[userId]
@@ -470,15 +705,15 @@ const server = createServer(async (req, res) => {
       const updated = existing.filter((p) => p.id !== id);
       store.posters[userId] = updated;
       await writeStore(store);
-      sendJson(res, 200, { ok: true, deletedId: id, posters: updated });
+      sendJson(req, res, 200, { ok: true, deletedId: id, posters: updated });
       return;
     }
 
-    sendJson(res, 404, { error: "API route not found." });
+    sendJson(req, res, 404, { error: "API route not found." });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Server error";
     const status = message === "Payload too large" ? 413 : 500;
-    sendJson(res, status, { error: message });
+    sendJson(req, res, status, { error: message });
   }
 });
 

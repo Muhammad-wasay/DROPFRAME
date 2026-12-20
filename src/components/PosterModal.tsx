@@ -125,11 +125,11 @@ export function PosterModal({
   };
 
   const frontFace = (
-    <div className="relative h-full w-full overflow-hidden rounded-[18px] border-2 border-paper-2/20 bg-charcoal p-2">
+    <div className="relative h-full w-full overflow-hidden rounded-[18px] border-2 border-[#F7F6F2]/20 bg-charcoal p-2">
       <div className="h-full w-full overflow-hidden rounded-[12px]">
         <PosterSpecimen poster={poster} variant="modal" />
       </div>
-      <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full bg-ink/85 px-3 py-1.5 text-[11px] font-medium text-paper-2 backdrop-blur-xs">
+      <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full bg-[#121210]/85 px-3 py-1.5 text-[11px] font-medium text-[#F7F6F2] backdrop-blur-xs">
         <span className="truncate font-mono">{poster.stamp}</span>
         <span className="inline-flex items-center gap-1 text-sun whitespace-nowrap">
           <RotateCw className="h-3 w-3" />
@@ -140,17 +140,17 @@ export function PosterModal({
   );
 
   const backFace = (
-    <div className="flex h-full w-full flex-col justify-between overflow-hidden rounded-[18px] border-2 border-sun/40 bg-charcoal p-5 text-paper-2">
+    <div className="flex h-full w-full flex-col justify-between overflow-hidden rounded-[18px] border-2 border-sun/40 bg-charcoal p-5 text-[#F7F6F2]">
       <div className="space-y-3 overflow-y-auto pr-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-sm bg-sun px-2 py-0.5 text-[11px] font-bold text-ink">
+          <span className="rounded-sm bg-sun px-2 py-0.5 text-[11px] font-bold text-[#121210]">
             {poster.category}
           </span>
-          <span className="rounded-sm border border-paper-2/20 px-2 py-0.5 font-mono text-[11px] text-paper-2/80">
+          <span className="rounded-sm border border-[#F7F6F2]/20 px-2 py-0.5 font-mono text-[11px] text-[#F7F6F2]/80">
             {poster.stamp}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-sm bg-[#DDF542] px-2 py-0.5 font-mono text-[10px] font-bold text-ink uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-ink" />
+          <span className="inline-flex items-center gap-1 rounded-sm bg-[#DDF542] px-2 py-0.5 font-mono text-[10px] font-bold text-[#121210] uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#121210]" />
             {isScanning ? "Scanning…" : "Live AI Scan"}
           </span>
         </div>
@@ -162,11 +162,11 @@ export function PosterModal({
                 key={hex}
                 title={hex}
                 style={{ backgroundColor: hex }}
-                className="h-3.5 w-3.5 rounded-full border border-paper-2/40"
+                className="h-3.5 w-3.5 rounded-full border border-[#F7F6F2]/40"
               />
             ))}
             {liveAnalysis?.contrastLabel ? (
-              <span className="ml-1 font-mono text-[10px] text-paper-2/65">
+              <span className="ml-1 font-mono text-[10px] text-[#F7F6F2]/65">
                 {liveAnalysis.contrastLabel}
               </span>
             ) : null}
@@ -175,16 +175,16 @@ export function PosterModal({
 
         <h2
           id="poster-modal-title"
-          className="text-xl font-bold leading-tight text-paper-2"
+          className="text-xl font-bold leading-tight text-[#F7F6F2]"
         >
           {poster.title}
         </h2>
-        <p className="text-xs leading-relaxed text-paper-2/75">
+        <p className="text-xs leading-relaxed text-[#F7F6F2]/75">
           {poster.concept}
         </p>
 
         <div
-          className="rounded-xl border border-sun/35 bg-ink/85 p-3"
+          className="rounded-xl border border-sun/35 bg-[#121210]/85 p-3"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between gap-2">
@@ -194,7 +194,7 @@ export function PosterModal({
             <button
               type="button"
               onClick={handleCopyPrompt}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-paper-2/15 px-2.5 py-1 text-[10px] font-bold text-paper-2 transition-colors hover:bg-sun hover:text-ink"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F7F6F2]/15 px-2.5 py-1 text-[10px] font-bold text-[#F7F6F2] transition-colors hover:bg-sun hover:text-[#121210]"
             >
               {copied ? (
                 <Check className="h-3 w-3 text-current" />
@@ -204,14 +204,14 @@ export function PosterModal({
               {copied ? "Copied!" : "Copy Prompt"}
             </button>
           </div>
-          <p className="mt-2 max-h-[180px] overflow-y-auto pr-1 font-mono text-xs leading-relaxed text-paper-2/90">
+          <p className="mt-2 max-h-[180px] overflow-y-auto pr-1 font-mono text-xs leading-relaxed text-[#F7F6F2]/90">
             {poster.promptRecipe}
           </p>
         </div>
       </div>
 
       <div
-        className="mt-3 flex items-center gap-2 border-t border-paper-2/15 pt-3"
+        className="mt-3 flex items-center gap-2 border-t border-[#F7F6F2]/15 pt-3"
         onPointerDown={(e) => e.stopPropagation()}
       >
         {onUsePrompt ? (
@@ -221,7 +221,7 @@ export function PosterModal({
               e.stopPropagation();
               onUsePrompt(poster);
             }}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-sun px-3 py-2 text-xs font-bold text-ink transition-colors hover:bg-accent hover:text-paper-2 whitespace-nowrap"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-sun px-3 py-2 text-xs font-bold text-[#121210] transition-colors hover:bg-accent hover:text-[#F7F6F2] whitespace-nowrap"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Generate Similar
@@ -235,8 +235,8 @@ export function PosterModal({
           }}
           className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
             onUsePrompt
-              ? "border border-paper-2/25 bg-paper-2/10 text-paper-2 hover:bg-paper-2/20"
-              : "flex-1 bg-sun text-ink hover:bg-accent hover:text-paper-2"
+              ? "border border-[#F7F6F2]/25 bg-[#F7F6F2]/10 text-[#F7F6F2] hover:bg-[#F7F6F2]/20"
+              : "flex-1 bg-sun text-[#121210] hover:bg-accent hover:text-[#F7F6F2]"
           }`}
         >
           {onUsePrompt ? "Edit" : "Edit in Studio"}
@@ -245,7 +245,7 @@ export function PosterModal({
           type="button"
           onClick={handleDownload}
           aria-label="Download poster"
-          className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-paper-2/25 bg-paper-2/10 p-2 text-paper-2 transition-colors hover:bg-paper-2/20"
+          className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#F7F6F2]/25 bg-[#F7F6F2]/10 p-2 text-[#F7F6F2] transition-colors hover:bg-[#F7F6F2]/20"
         >
           <Download className="h-3.5 w-3.5" />
         </button>
@@ -268,7 +268,7 @@ export function PosterModal({
         type="button"
         onClick={onClose}
         aria-label="Close poster popup"
-        className="fixed right-4 top-4 z-50 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-paper-2/25 bg-charcoal px-3.5 py-2 text-xs font-semibold text-paper-2 transition-colors hover:border-sun hover:text-sun"
+        className="fixed right-4 top-4 z-50 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F7F6F2]/25 bg-charcoal px-3.5 py-2 text-xs font-semibold text-[#F7F6F2] transition-colors hover:border-sun hover:text-sun"
       >
         <X className="h-4 w-4" />
         Close
@@ -368,37 +368,37 @@ export function PosterModal({
             </svg>
 
             <div
-              className="callout-box absolute right-0 top-[48px] z-30 flex min-h-[88px] w-[220px] flex-col justify-center rounded-md border-2 border-paper-2/90 bg-charcoal/95 px-3.5 py-2.5 text-left"
+              className="callout-box absolute right-0 top-[48px] z-30 flex min-h-[88px] w-[220px] flex-col justify-center rounded-md border-2 border-[#F7F6F2]/90 bg-charcoal/95 px-3.5 py-2.5 text-left"
               style={{ "--cd": "80ms" } as CSSProperties}
             >
               <span className="font-mono text-[10px] font-bold tracking-wider text-sun uppercase">
                 Something Unique
               </span>
-              <p className="mt-1 text-xs leading-snug text-paper-2">
+              <p className="mt-1 text-xs leading-snug text-[#F7F6F2]">
                 {activeUnique}
               </p>
             </div>
 
             <div
-              className="callout-box absolute right-0 top-[340px] z-30 flex min-h-[88px] w-[220px] flex-col justify-center rounded-md border-2 border-paper-2/90 bg-charcoal/95 px-3.5 py-2.5 text-left"
+              className="callout-box absolute right-0 top-[340px] z-30 flex min-h-[88px] w-[220px] flex-col justify-center rounded-md border-2 border-[#F7F6F2]/90 bg-charcoal/95 px-3.5 py-2.5 text-left"
               style={{ "--cd": "200ms" } as CSSProperties}
             >
               <span className="font-mono text-[10px] font-bold tracking-wider text-sun uppercase">
                 Design
               </span>
-              <p className="mt-1 text-xs leading-snug text-paper-2">
+              <p className="mt-1 text-xs leading-snug text-[#F7F6F2]">
                 {activeDesign}
               </p>
             </div>
 
             <div
-              className="callout-box absolute left-0 top-[340px] z-30 flex min-h-[88px] w-[220px] flex-col justify-center rounded-md border-2 border-paper-2/90 bg-charcoal/95 px-3.5 py-2.5 text-left"
+              className="callout-box absolute left-0 top-[340px] z-30 flex min-h-[88px] w-[220px] flex-col justify-center rounded-md border-2 border-[#F7F6F2]/90 bg-charcoal/95 px-3.5 py-2.5 text-left"
               style={{ "--cd": "320ms" } as CSSProperties}
             >
               <span className="font-mono text-[10px] font-bold tracking-wider text-sun uppercase">
                 Font
               </span>
-              <p className="mt-1 text-xs leading-snug text-paper-2">
+              <p className="mt-1 text-xs leading-snug text-[#F7F6F2]">
                 {activeFont}
               </p>
             </div>
@@ -425,27 +425,27 @@ export function PosterModal({
 
         {flipped ? (
           <div className="grid w-full grid-cols-1 gap-2">
-            <div className="rounded-md border border-paper-2/85 bg-charcoal px-3 py-2">
+            <div className="rounded-md border border-[#F7F6F2]/85 bg-charcoal px-3 py-2">
               <span className="font-mono text-[10px] font-bold tracking-wider text-sun uppercase">
                 Something Unique
               </span>
-              <p className="mt-0.5 text-xs text-paper-2">{activeUnique}</p>
+              <p className="mt-0.5 text-xs text-[#F7F6F2]">{activeUnique}</p>
             </div>
-            <div className="rounded-md border border-paper-2/85 bg-charcoal px-3 py-2">
+            <div className="rounded-md border border-[#F7F6F2]/85 bg-charcoal px-3 py-2">
               <span className="font-mono text-[10px] font-bold tracking-wider text-sun uppercase">
                 Design
               </span>
-              <p className="mt-0.5 text-xs text-paper-2">{activeDesign}</p>
+              <p className="mt-0.5 text-xs text-[#F7F6F2]">{activeDesign}</p>
             </div>
-            <div className="rounded-md border border-paper-2/85 bg-charcoal px-3 py-2">
+            <div className="rounded-md border border-[#F7F6F2]/85 bg-charcoal px-3 py-2">
               <span className="font-mono text-[10px] font-bold tracking-wider text-sun uppercase">
                 Font
               </span>
-              <p className="mt-0.5 text-xs text-paper-2">{activeFont}</p>
+              <p className="mt-0.5 text-xs text-[#F7F6F2]">{activeFont}</p>
             </div>
           </div>
         ) : (
-          <p className="text-center text-xs text-paper-2/70">
+          <p className="text-center text-xs text-[#F7F6F2]/75">
             Tap poster to flip &amp; inspect font, design, and unique details
           </p>
         )}
@@ -457,7 +457,7 @@ export function PosterModal({
           type="button"
           onClick={() => onStep(-1)}
           aria-label="Previous poster"
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-paper-2/25 bg-charcoal px-4 py-2 text-xs font-semibold text-paper-2 transition-colors hover:border-sun hover:text-sun whitespace-nowrap"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F7F6F2]/25 bg-charcoal px-4 py-2 text-xs font-semibold text-[#F7F6F2] transition-colors hover:border-sun hover:text-sun whitespace-nowrap"
         >
           <ChevronLeft className="h-4 w-4" />
           Prev
@@ -466,7 +466,7 @@ export function PosterModal({
         <button
           type="button"
           onClick={() => setFlipped((f) => !f)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sun bg-sun/15 px-4 py-2 text-xs font-semibold text-sun transition-colors hover:bg-sun hover:text-ink whitespace-nowrap"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sun bg-sun/15 px-4 py-2 text-xs font-semibold text-sun transition-colors hover:bg-sun hover:text-[#121210] whitespace-nowrap"
         >
           <RotateCw className="h-3.5 w-3.5" />
           {flipped ? "Show front" : "Flip poster"}
@@ -475,7 +475,7 @@ export function PosterModal({
         <button
           type="button"
           onClick={() => onEditInStudio(poster)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-paper-2 px-4 py-2 text-xs font-bold text-ink transition-colors hover:bg-accent hover:text-paper-2 whitespace-nowrap"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F7F6F2] px-4 py-2 text-xs font-bold text-[#121210] transition-colors hover:bg-accent hover:text-[#F7F6F2] whitespace-nowrap"
         >
           <Sparkles className="h-3.5 w-3.5" />
           Edit in Studio
@@ -485,7 +485,7 @@ export function PosterModal({
           type="button"
           onClick={() => onStep(1)}
           aria-label="Next poster"
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-paper-2/25 bg-charcoal px-4 py-2 text-xs font-semibold text-paper-2 transition-colors hover:border-sun hover:text-sun whitespace-nowrap"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F7F6F2]/25 bg-charcoal px-4 py-2 text-xs font-semibold text-[#F7F6F2] transition-colors hover:border-sun hover:text-sun whitespace-nowrap"
         >
           Next
           <ChevronRight className="h-4 w-4" />

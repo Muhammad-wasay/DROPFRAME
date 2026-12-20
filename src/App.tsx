@@ -9,6 +9,7 @@ import {
   type PosterStarMap,
   type SavedPosterEntry,
   addCustomDesign,
+  deleteCustomDesign,
   deleteSavedPosterFromLibrary,
   getCustomDesigns,
   getPosterStars,
@@ -179,14 +180,27 @@ export function App() {
   }>({ open: false, mode: "signup" });
 
   const [customDesigns, setCustomDesigns] = useState<PosterCatalogItem[]>(() =>
-    getCustomDesigns()
+    getCustomDesigns(user?.id ?? null)
   );
   const [savedPosters, setSavedPosters] = useState<SavedPosterEntry[]>(() =>
-    getSavedPosters()
+    getSavedPosters(user?.id ?? null)
   );
-  const [starMap, setStarMap] = useState<PosterStarMap>(() => getPosterStars());
+  const [starMap, setStarMap] = useState<PosterStarMap>(() =>
+    getPosterStars(user?.id ?? null)
+  );
 
+  // Sync per-account local caches whenever the active user switches or logs out
   useEffect(() => {
+    const uid = user?.id ?? null;
+    setCustomDesigns(getCustomDesigns(uid));
+    if (!uid) {
+      setSavedPosters([]);
+    } else if (!supabase) {
+      setSavedPosters(getSavedPosters(uid));
+    }
+    const localStars = getPosterStars(uid);
+    setStarMap(localStars);
+
     let active = true;
     fetch("/api/stars")
       .then((res) => (res.ok ? res.json() : null))
@@ -202,7 +216,7 @@ export function App() {
               starred: prev[id]?.starred ?? false,
             };
           }
-          savePosterStars(merged);
+          savePosterStars(uid, merged);
           return merged;
         });
       })
@@ -212,10 +226,27 @@ export function App() {
     return () => {
       active = false;
     };
+  }, [user?.id]);
+
+  const getAuthHeaders = useCallback(async (): Promise<
+    Record<string, string>
+  > => {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+    }
+    return headers;
   }, []);
 
   const handleToggleStar = (id: string) => {
-    const { map, nextStarred } = togglePosterStarLocal(id);
+    const uid = user?.id ?? null;
+    const { map, nextStarred } = togglePosterStarLocal(uid, id);
     setStarMap(map);
     void fetch(`/api/posters/${encodeURIComponent(id)}/star`, {
       method: "POST",
@@ -233,7 +264,7 @@ export function App() {
               starred: prev[id]?.starred ?? nextStarred,
             },
           };
-          savePosterStars(updated);
+          savePosterStars(uid, updated);
           return updated;
         });
       })
@@ -300,7 +331,8 @@ export function App() {
           void fetchRemoteSavedPosters(mapped.id);
         } else {
           setUser(null);
-          setSavedPosters(getSavedPosters());
+          setSavedPosters([]);
+          setCustomDesigns([]);
         }
       }
     );
@@ -498,7 +530,9 @@ export function App() {
     }
     signOutLocalUser();
     setUser(null);
-    setSavedPosters(getSavedPosters());
+    setSavedPosters([]);
+    setCustomDesigns([]);
+    setStarMap(getPosterStars(null));
     if (view !== "landing") navigateHome();
   };
 
@@ -514,28 +548,38 @@ export function App() {
   };
 
   const handleSavePoster = (entry: Omit<SavedPosterEntry, "id" | "savedAt">) => {
-    const syncToLocalApi = (saved: SavedPosterEntry) => {
-      void fetch("/api/posters", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: user?.id ?? "guest",
-          id: saved.id,
-          styleId: saved.styleId,
-          headline: saved.headline,
-          aspect: saved.aspect,
-          previewDataUrl: saved.previewDataUrl,
-        }),
-      }).catch(() => {
-        // Local storage already holds saved poster
+    if (!user) {
+      requireAuth(() => {
+        // Prompt user to sign in before saving drafts
       });
+      return;
+    }
+    const uid = user.id;
+    const syncToLocalApi = async (saved: SavedPosterEntry) => {
+      try {
+        const headers = await getAuthHeaders();
+        await fetch("/api/posters", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            userId: uid,
+            id: saved.id,
+            styleId: saved.styleId,
+            headline: saved.headline,
+            aspect: saved.aspect,
+            previewDataUrl: saved.previewDataUrl,
+          }),
+        });
+      } catch {
+        // Local storage already holds saved poster
+      }
     };
 
-    if (supabase && user) {
+    if (supabase) {
       void supabase
         .from("saved_posters")
         .insert({
-          user_id: user.id,
+          user_id: uid,
           style_id: entry.styleId,
           headline: entry.headline,
           aspect: entry.aspect,
@@ -547,36 +591,46 @@ export function App() {
           if (!error && data) {
             const mapped = mapSavedPosterRow(data as SavedPosterRow);
             setSavedPosters((prev) => [mapped, ...prev].slice(0, 12));
-            syncToLocalApi(mapped);
+            void syncToLocalApi(mapped);
           } else {
-            const next = savePosterToLibrary(entry);
+            const next = savePosterToLibrary(uid, entry);
             setSavedPosters(next);
-            if (next[0]) syncToLocalApi(next[0]);
+            if (next[0]) void syncToLocalApi(next[0]);
           }
         });
       return;
     }
-    const next = savePosterToLibrary(entry);
+    const next = savePosterToLibrary(uid, entry);
     setSavedPosters(next);
-    if (next[0]) syncToLocalApi(next[0]);
+    if (next[0]) void syncToLocalApi(next[0]);
   };
 
   const handleDeleteSavedPoster = (id: string) => {
+    if (!user) return;
+    const uid = user.id;
     setSavedPosters((prev) => prev.filter((item) => item.id !== id));
-    deleteSavedPosterFromLibrary(id);
-    if (supabase && user) {
+    deleteSavedPosterFromLibrary(uid, id);
+    if (supabase) {
       void supabase
         .from("saved_posters")
         .delete()
         .eq("id", id)
-        .eq("user_id", user.id);
+        .eq("user_id", uid);
     }
-    void fetch(
-      `/api/posters/${encodeURIComponent(id)}?userId=${encodeURIComponent(user?.id ?? "guest")}`,
-      { method: "DELETE" }
-    ).catch(() => {
-      // Already deleted locally
-    });
+    void getAuthHeaders().then((headers) =>
+      fetch(
+        `/api/posters/${encodeURIComponent(id)}?userId=${encodeURIComponent(uid)}`,
+        { method: "DELETE", headers }
+      ).catch(() => {
+        // Already deleted locally
+      })
+    );
+  };
+
+  const handleDeleteCustomDesign = (id: string) => {
+    if (!user) return;
+    const next = deleteCustomDesign(user.id, id);
+    setCustomDesigns(next);
   };
 
   const viewedCreator = viewedCreatorHandle
@@ -705,6 +759,7 @@ export function App() {
               })
             }
             onDeleteSavedPoster={handleDeleteSavedPoster}
+            onDeleteCustomDesign={handleDeleteCustomDesign}
             onSelectCustomDesign={(item) => setActivePoster(item)}
             onEditCustomDesign={openEditorFromCatalog}
             onOpenAddDesign={() => requireAuth(() => setAddModalOpen(true))}
@@ -740,7 +795,11 @@ export function App() {
         isOpen={addModalOpen}
         onClose={() => setAddModalOpen(false)}
         onAdd={(item) => {
-          const next = addCustomDesign(item);
+          if (!user) {
+            requireAuth(() => setAddModalOpen(true));
+            return;
+          }
+          const next = addCustomDesign(user.id, item);
           setCustomDesigns(next);
         }}
       />

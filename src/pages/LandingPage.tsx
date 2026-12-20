@@ -54,10 +54,6 @@ export function LandingPage({
     ? filteredPosters.slice(GUEST_VISIBLE_COUNT, GUEST_VISIBLE_COUNT + 4)
     : [];
 
-  const scrollToShowcase = () => {
-    document.getElementById("showcase")?.scrollIntoView({ behavior: "smooth" });
-  };
-  void scrollToShowcase;
 
   return (
     <main className="overflow-x-clip">
@@ -207,10 +203,10 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={onOpenCommunity}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-ink bg-paper-2 px-6 py-3 text-sm font-semibold text-ink shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-sun whitespace-nowrap"
+                className="inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-ink bg-paper-2 px-5 py-3 text-center text-sm font-semibold text-ink shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-sun hover:text-[#121210]"
               >
-                See what DESIGNERS have built for you
-                <ArrowUpRight className="h-4 w-4" />
+                <span>See what DESIGNERS have built for you</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" />
               </button>
             </div>
           </div>
@@ -372,7 +368,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={onOpenAddDesign}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ink bg-sun px-4 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-accent hover:text-paper-2 whitespace-nowrap"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ink bg-sun px-4 py-1.5 text-sm font-semibold text-[#121210] transition-colors hover:bg-accent hover:text-[#F7F6F2] whitespace-nowrap"
               >
                 <Plus className="h-4 w-4" />
                 Add Design
@@ -428,7 +424,7 @@ export function LandingPage({
               </div>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-paper via-paper/92 to-paper/70 p-6 text-center">
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-sun text-ink shadow-xs">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-sun text-[#121210] shadow-xs">
                   <Lock className="h-5 w-5" />
                 </div>
                 <h3 className="mt-4 text-xl font-bold text-ink sm:text-2xl">
@@ -478,7 +474,7 @@ export function LandingPage({
           <button
             type="button"
             onClick={() => onOpenStudio()}
-            className="cursor-pointer rounded-full border border-rule-2 bg-paper px-5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-sun whitespace-nowrap"
+            className="cursor-pointer rounded-full border border-rule-2 bg-paper px-5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-sun hover:text-[#121210] whitespace-nowrap"
           >
             Create Poster
           </button>

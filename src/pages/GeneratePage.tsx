@@ -378,9 +378,9 @@ export function GeneratePage({
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-b-[3px] border-b-[#DDF542] bg-ink px-4 py-2.5 font-mono text-xs font-bold tracking-wider text-paper-2 uppercase transition-all hover:bg-accent hover:text-paper-2 disabled:cursor-not-allowed disabled:opacity-70 sm:col-span-3"
               >
                 {isGenerating ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#DDF542]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-paper-2" />
                 ) : (
-                  <Sparkles className="h-4 w-4 text-[#DDF542]" />
+                  <Sparkles className="h-4 w-4 text-paper-2" />
                 )}
                 {isGenerating ? "Generating..." : "Generate Poster"}
               </button>
@@ -443,7 +443,7 @@ export function GeneratePage({
                             onClick={() => handleToggleModifier(mod)}
                             className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                               active
-                                ? "border-ink bg-ink text-[#DDF542]"
+                                ? "border-ink bg-ink text-paper-2"
                                 : "border-rule-2 bg-paper-2 text-ink-2 hover:border-ink hover:text-ink"
                             }`}
                           >
@@ -625,7 +625,7 @@ export function GeneratePage({
                     onClick={() => handleSelectTheme(theme.id)}
                     className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                       isActive
-                        ? "border-ink bg-ink text-[#DDF542]"
+                        ? "border-ink bg-ink text-paper-2"
                         : "border-rule-2 bg-paper text-ink-2 hover:border-ink hover:text-ink"
                     }`}
                   >
@@ -739,7 +739,7 @@ export function GeneratePage({
                 <button
                   type="button"
                   onClick={handleOpenInEditor}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:bg-[#DDF542]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:bg-[#DDF542] hover:text-[#121210]"
                 >
                   <ExternalLink className="h-3 w-3" />
                   Open in Editor
@@ -785,13 +785,13 @@ export function GeneratePage({
                           alt={selectedRef.title}
                           className="h-full w-full object-cover"
                         />
-                        <div className="absolute inset-x-3 bottom-3 rounded-lg bg-ink/82 px-3 py-2 text-center backdrop-blur-xs">
+                        <div className="absolute inset-x-3 bottom-3 rounded-lg bg-[#121210]/85 px-3 py-2 text-center backdrop-blur-xs">
                           <p className="font-mono text-[10px] font-bold tracking-wider text-[#DDF542] uppercase">
                             Reference Preview
                           </p>
-                          <p className="text-[11px] text-paper-2/90">
+                          <p className="text-[11px] text-[#F7F6F2]/90">
                             Click{" "}
-                            <strong className="text-paper-2">
+                            <strong className="text-[#F7F6F2]">
                               Generate Poster
                             </strong>{" "}
                             to create an original AI variation
@@ -889,7 +889,7 @@ export function GeneratePage({
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-paper-2 transition-colors hover:bg-accent whitespace-nowrap"
                 >
                   <span>Send to Studio Editor</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#DDF542]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-paper-2" />
                 </button>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import { Upload, X } from "lucide-react";
+import { isSafeImageDataUrl } from "../lib/authStore";
 import {
   CATALOG_CATEGORIES,
   type CatalogCategory,
@@ -43,9 +44,11 @@ export function AddDesignModal({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
+      if (typeof reader.result === "string" && isSafeImageDataUrl(reader.result)) {
         setImageDataUrl(reader.result);
         setError("");
+      } else {
+        setError("Upload a valid JPG, PNG, WebP, or GIF image file.");
       }
     };
     reader.readAsDataURL(file);

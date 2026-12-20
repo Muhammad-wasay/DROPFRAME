@@ -64,7 +64,7 @@ export function PosterSpecimen({
             />
           </div>
         </div>
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-ink px-2 py-1 text-paper-2">
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-[#121210] px-2 py-1 text-[#F7F6F2]">
           <span className="specimen-display text-xs font-bold">
             {poster.title}
           </span>
@@ -84,9 +84,9 @@ export function PosterSpecimen({
           loading="lazy"
         />
         <div className="pointer-events-none absolute inset-x-0 top-[36%] -rotate-2 bg-accent px-3 py-1.5 text-center shadow-sm">
-          <span className={`${headClass} text-paper-2`}>{poster.title}</span>
+          <span className={`${headClass} text-[#F7F6F2]`}>{poster.title}</span>
         </div>
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-ink px-2.5 py-1 text-paper-2">
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-[#121210] px-2.5 py-1 text-[#F7F6F2]">
           <span className="specimen-mono text-xs">{poster.subtitle}</span>
           <span className="specimen-mono text-xs text-sun">{poster.stamp}</span>
         </div>
@@ -133,10 +133,10 @@ export function PosterSpecimen({
             className="specimen-riso-img h-full w-full object-cover"
             loading="lazy"
           />
-          <div className="pointer-events-none absolute left-3 top-3 bg-riso-coral px-2.5 py-1 text-paper-2">
-            <span className={`${headClass} text-paper-2`}>{poster.title}</span>
+          <div className="pointer-events-none absolute left-3 top-3 bg-riso-coral px-2.5 py-1 text-[#F7F6F2]">
+            <span className={`${headClass} text-[#F7F6F2]`}>{poster.title}</span>
           </div>
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-riso-teal px-2.5 py-1 text-paper-2">
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-riso-teal px-2.5 py-1 text-[#F7F6F2]">
             <span className="specimen-mono text-xs">{poster.subtitle}</span>
             <span className="specimen-mono text-xs">{poster.stamp}</span>
           </div>
@@ -155,14 +155,14 @@ export function PosterSpecimen({
             className="specimen-invert h-full w-full object-cover"
             loading="lazy"
           />
-          <div className="specimen-prism-cobalt pointer-events-none absolute right-[14%] top-[36%] h-[28%] w-[36%] border border-paper-2" />
+          <div className="specimen-prism-cobalt pointer-events-none absolute right-[14%] top-[36%] h-[28%] w-[36%] border border-[#F7F6F2]" />
           <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start justify-between">
-            <span className={`${headClass} text-paper-2`}>{poster.title}</span>
+            <span className={`${headClass} text-[#F7F6F2]`}>{poster.title}</span>
             <span className="specimen-mono text-xs text-acid">
               {poster.stamp}
             </span>
           </div>
-          <div className="specimen-scrim-dark pointer-events-none absolute inset-x-2.5 bottom-2.5 px-2.5 py-1 text-paper-2">
+          <div className="specimen-scrim-dark pointer-events-none absolute inset-x-2.5 bottom-2.5 px-2.5 py-1 text-[#F7F6F2]">
             <span className="specimen-mono text-xs">{poster.subtitle}</span>
           </div>
         </div>
@@ -180,13 +180,13 @@ export function PosterSpecimen({
             className="h-full w-full object-cover"
             loading="lazy"
           />
-          <div className="pointer-events-none absolute left-2.5 top-2.5 -rotate-2 border border-ink bg-sun px-2 py-0.5 text-ink">
+          <div className="pointer-events-none absolute left-2.5 top-2.5 -rotate-2 border border-[#121210] bg-sun px-2 py-0.5 text-[#121210]">
             <span className="specimen-mono text-xs font-bold">
               {poster.stamp}
             </span>
           </div>
-          <div className="pointer-events-none absolute bottom-3 left-2.5 -rotate-2 border-2 border-ink bg-sun px-3 py-1 text-ink">
-            <span className={`${headClass} text-ink`}>{poster.title}</span>
+          <div className="pointer-events-none absolute bottom-3 left-2.5 -rotate-2 border-2 border-[#121210] bg-sun px-3 py-1 text-[#121210]">
+            <span className={`${headClass} text-[#121210]`}>{poster.title}</span>
           </div>
         </div>
       </div>
@@ -234,8 +234,8 @@ export function PosterSpecimen({
               {poster.stamp}
             </span>
           </div>
-          <div className="pointer-events-none absolute bottom-3 left-2.5 -rotate-2 border-2 border-ink bg-sun px-2.5 py-1 text-ink">
-            <span className={`${headClass} text-ink`}>{poster.title}</span>
+          <div className="pointer-events-none absolute bottom-3 left-2.5 -rotate-2 border-2 border-[#121210] bg-sun px-2.5 py-1 text-[#121210]">
+            <span className={`${headClass} text-[#121210]`}>{poster.title}</span>
           </div>
         </div>
       </div>
@@ -259,13 +259,13 @@ export function PosterSpecimen({
             className={`${headClass} block ${
               poster.treatment === "pixel-pink-alt"
                 ? "text-sun"
-                : "text-paper-2"
+                : "text-[#F7F6F2]"
             }`}
           >
             {poster.title}
           </span>
         </div>
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-ink px-2.5 py-1 text-paper-2">
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between bg-[#121210] px-2.5 py-1 text-[#F7F6F2]">
           <span className="specimen-mono text-xs">{poster.subtitle}</span>
           <span className="specimen-mono text-xs text-sun">{poster.stamp}</span>
         </div>
@@ -318,10 +318,10 @@ export function PosterSpecimen({
             className="h-full w-full object-cover"
             loading="lazy"
           />
-          <div className="pointer-events-none absolute inset-x-2 top-2 bg-paper-2 px-2 py-1 text-center border border-ink">
-            <span className={`${headClass} text-ink`}>{poster.title}</span>
+          <div className="pointer-events-none absolute inset-x-2 top-2 bg-[#F7F6F2] px-2 py-1 text-center border border-[#121210]">
+            <span className={`${headClass} text-[#121210]`}>{poster.title}</span>
           </div>
-          <div className="specimen-scrim-ink pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between px-2.5 py-1 text-paper-2">
+          <div className="specimen-scrim-ink pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between px-2.5 py-1 text-[#F7F6F2]">
             <span className="specimen-mono text-xs text-sun">
               {poster.subtitle}
             </span>
@@ -341,8 +341,8 @@ export function PosterSpecimen({
           className="h-full w-full object-cover"
           loading="lazy"
         />
-        <div className="pointer-events-none absolute inset-x-4 top-[34%] bg-sun px-2.5 py-1.5 border border-ink">
-          <span className={`${headClass} block text-ink`}>{poster.title}</span>
+        <div className="pointer-events-none absolute inset-x-4 top-[34%] bg-sun px-2.5 py-1.5 border border-[#121210]">
+          <span className={`${headClass} block text-[#121210]`}>{poster.title}</span>
         </div>
         <div className="pointer-events-none absolute left-4 top-4 bg-paper-2 px-2 py-0.5 border border-rule">
           <span className="specimen-mono text-xs text-ink">{poster.stamp}</span>
@@ -363,9 +363,9 @@ export function PosterSpecimen({
           />
           <div className="specimen-prism-red pointer-events-none absolute left-[48%] top-[42%] h-[24%] w-[28%]" />
           <div className="pointer-events-none absolute inset-x-2 top-2 text-center">
-            <span className={`${headClass} text-paper-2`}>{poster.title}</span>
+            <span className={`${headClass} text-[#F7F6F2]`}>{poster.title}</span>
           </div>
-          <div className="pointer-events-none absolute bottom-2 left-2 border border-paper-2 px-2 py-0.5 text-paper-2">
+          <div className="pointer-events-none absolute bottom-2 left-2 border border-[#F7F6F2] px-2 py-0.5 text-[#F7F6F2]">
             <span className="specimen-mono text-xs">{poster.stamp}</span>
           </div>
         </div>

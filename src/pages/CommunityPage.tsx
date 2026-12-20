@@ -319,7 +319,7 @@ export function CommunityPage({
                     onClick={onViewOwnProfile}
                     className="flex min-w-0 cursor-pointer items-center gap-2 text-left hover:opacity-80"
                   >
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[10px] font-bold text-[#DDF542]">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[10px] font-bold text-paper-2">
                       {(user?.name ?? "YU").slice(0, 2).toUpperCase()}
                     </span>
                     <span className="min-w-0">

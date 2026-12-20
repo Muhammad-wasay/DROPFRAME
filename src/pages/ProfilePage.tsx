@@ -27,6 +27,7 @@ import {
   type SavedPosterEntry,
   type UserProfileMeta,
   getProfileMeta,
+  isSafeImageDataUrl,
   saveProfileMeta,
 } from "../lib/authStore";
 import {
@@ -53,6 +54,7 @@ interface ProfilePageProps {
   onUpdateUserName: (nextName: string) => void;
   onEditSavedPoster: (entry: SavedPosterEntry) => void;
   onDeleteSavedPoster: (id: string) => void;
+  onDeleteCustomDesign?: (id: string) => void;
   onSelectCustomDesign: (item: PosterCatalogItem) => void;
   onEditCustomDesign: (item: PosterCatalogItem) => void;
   onOpenAddDesign: () => void;
@@ -121,6 +123,7 @@ export function ProfilePage({
   onUpdateUserName,
   onEditSavedPoster,
   onDeleteSavedPoster,
+  onDeleteCustomDesign,
   onSelectCustomDesign,
   onEditCustomDesign,
   onOpenAddDesign,
@@ -150,32 +153,105 @@ export function ProfilePage({
     setDraftBio(local.bio);
     setDraftWebsite(local.website);
 
+    if (!user) return;
     let active = true;
-    fetch(`/api/profile?userId=${encodeURIComponent(profileUserId)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data?.ok || !data?.profile) return;
-        const p = data.profile as Partial<UserProfileMeta & { name: string }>;
+
+    const loadRemoteProfile = async () => {
+      if (supabase) {
+        try {
+          const { data } = await supabase
+            .from("profiles")
+            .select("full_name, role, bio, website, avatar_url, banner_url")
+            .eq("id", user.id)
+            .single();
+          if (active && data) {
+            const row = data as {
+              full_name?: string | null;
+              role?: string | null;
+              bio?: string | null;
+              website?: string | null;
+              avatar_url?: string | null;
+              banner_url?: string | null;
+            };
+            const nextMeta: UserProfileMeta = {
+              role: row.role || local.role,
+              bio: row.bio || local.bio,
+              website: row.website || local.website,
+              avatarUrl:
+                row.avatar_url && isSafeImageDataUrl(row.avatar_url)
+                  ? row.avatar_url
+                  : local.avatarUrl,
+              bannerUrl:
+                row.banner_url && isSafeImageDataUrl(row.banner_url)
+                  ? row.banner_url
+                  : local.bannerUrl,
+            };
+            setMeta(nextMeta);
+            setDraftRole(nextMeta.role);
+            setDraftBio(nextMeta.bio);
+            setDraftWebsite(nextMeta.website);
+            saveProfileMeta(profileUserId, nextMeta);
+            if (
+              row.full_name &&
+              row.full_name.trim() &&
+              row.full_name.trim() !== user.name
+            ) {
+              onUpdateUserName(row.full_name.trim());
+              setDraftName(row.full_name.trim());
+            }
+            return;
+          }
+        } catch {
+          // Fall through to local API
+        }
+      }
+
+      try {
+        const headers: Record<string, string> = {};
+        if (supabase) {
+          const { data } = await supabase.auth.getSession();
+          const token = data.session?.access_token;
+          if (token) headers.Authorization = `Bearer ${token}`;
+        }
+        const res = await fetch(
+          `/api/profile?userId=${encodeURIComponent(profileUserId)}`,
+          { headers }
+        );
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok?: boolean;
+          profile?: Partial<UserProfileMeta & { name: string }> | null;
+        };
+        if (!active || !json.ok || !json.profile) return;
+        const p = json.profile;
         const nextMeta: UserProfileMeta = {
           role: p.role || local.role,
           bio: p.bio || local.bio,
           website: p.website || local.website,
-          avatarUrl: p.avatarUrl ?? local.avatarUrl,
-          bannerUrl: p.bannerUrl ?? local.bannerUrl,
+          avatarUrl:
+            p.avatarUrl && isSafeImageDataUrl(p.avatarUrl)
+              ? p.avatarUrl
+              : local.avatarUrl,
+          bannerUrl:
+            p.bannerUrl && isSafeImageDataUrl(p.bannerUrl)
+              ? p.bannerUrl
+              : local.bannerUrl,
         };
         setMeta(nextMeta);
         setDraftRole(nextMeta.role);
         setDraftBio(nextMeta.bio);
         setDraftWebsite(nextMeta.website);
         saveProfileMeta(profileUserId, nextMeta);
-        if (p.name && p.name.trim() && user && p.name.trim() !== user.name) {
+        if (p.name && p.name.trim() && p.name.trim() !== user.name) {
           onUpdateUserName(p.name.trim());
           setDraftName(p.name.trim());
         }
-      })
-      .catch(() => {
+      } catch {
         // Local fallback already loaded
-      });
+      }
+    };
+
+    void loadRemoteProfile();
 
     return () => {
       active = false;
@@ -207,16 +283,42 @@ export function ProfilePage({
     nextMeta: UserProfileMeta,
     nextName?: string
   ) => {
+    if (!user) return;
     setMeta(nextMeta);
     saveProfileMeta(profileUserId, nextMeta);
-    const cleanName = nextName?.trim() || user?.name || "Creator";
-    if (user && nextName) {
+    const cleanName = nextName?.trim() || user.name || "Creator";
+    if (nextName) {
       onUpdateUserName(cleanName);
     }
+
+    if (supabase) {
+      try {
+        await supabase.from("profiles").upsert({
+          id: user.id,
+          full_name: cleanName,
+          role: nextMeta.role,
+          bio: nextMeta.bio,
+          website: nextMeta.website,
+          avatar_url: nextMeta.avatarUrl ?? null,
+          banner_url: nextMeta.bannerUrl ?? null,
+        });
+      } catch {
+        // Local fallback already saved
+      }
+    }
+
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (token) headers.Authorization = `Bearer ${token}`;
+      }
       await fetch("/api/profile", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           userId: profileUserId,
           name: cleanName,
@@ -241,17 +343,6 @@ export function ProfilePage({
       website: draftWebsite.trim(),
     };
     await persistProfileMeta(nextMeta, cleanName);
-
-    if (supabase && user) {
-      try {
-        await supabase.from("profiles").upsert({
-          id: user.id,
-          full_name: cleanName,
-        });
-      } catch {
-        // Ignore remote schema mismatch if column differs
-      }
-    }
 
     setIsEditing(false);
     setSaveNotice("Profile updated");
@@ -382,7 +473,7 @@ export function ProfilePage({
           className="pointer-events-none absolute inset-0 h-full w-full text-white/65"
         >
           <g
-            transform="translate(500 146) rotate(-14)"
+            transform="translate(730 176) rotate(-14)"
             stroke="currentColor"
             strokeWidth="1.25"
             strokeLinecap="round"
@@ -549,7 +640,7 @@ export function ProfilePage({
 
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="doodle-bubble-title text-5xl sm:text-6xl lg:text-[66px]">
+                  <h1 className="doodle-bubble-title break-words text-3xl sm:text-5xl lg:text-[66px]">
                     {viewedCreator
                       ? viewedCreator.name
                       : user
@@ -677,8 +768,8 @@ export function ProfilePage({
 
           {/* Bio Line */}
           {(viewedCreator || (user && !isEditing)) ? (
-            <div className="mt-5 max-w-2xl space-y-1 text-xs text-white/80">
-              <p className="leading-relaxed">
+            <div className="mt-5 max-w-2xl space-y-1 text-xs">
+              <p className="leading-relaxed text-[#E7ECEC]">
                 {viewedCreator
                   ? viewedCreator.bio
                   : meta.bio ||
@@ -956,6 +1047,16 @@ export function ProfilePage({
                       >
                         Inspect
                       </button>
+                      {onDeleteCustomDesign ? (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCustomDesign(item.id)}
+                          aria-label={`Delete ${item.title}`}
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-rule-2 bg-paper text-ink-2 hover:border-red-500 hover:text-red-500"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                 </article>
