@@ -75,6 +75,10 @@ export interface FabricEditorHandle {
   bringForward: () => void;
   sendBackward: () => void;
   setSelectedColor: (hex: string) => void;
+  undo: () => Promise<void>;
+  redo: () => Promise<void>;
+  copySelected: () => Promise<void>;
+  pasteClipboard: () => Promise<void>;
   exportDataUrl: (format?: "png" | "jpeg") => string | null;
 }
 
@@ -91,6 +95,7 @@ interface FabricPosterCanvasProps {
   composedBgHex?: string;
   showTypography: boolean;
   onSelectionChange?: (info: SelectionInfo) => void;
+  onHistoryChange?: (state: { canUndo: boolean; canRedo: boolean }) => void;
 }
 
 function getLogicalSize(aspect: PosterAspect): { width: number; height: number } {
@@ -315,17 +320,133 @@ export function FabricPosterCanvas({
   composedBgHex,
   showTypography,
   onSelectionChange,
+  onHistoryChange,
 }: FabricPosterCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const fabricRef = useRef<Canvas | null>(null);
   const bgImageRef = useRef<FabricImage | null>(null);
   const selectionCbRef = useRef(onSelectionChange);
   selectionCbRef.current = onSelectionChange;
+  const historyCbRef = useRef(onHistoryChange);
+  historyCbRef.current = onHistoryChange;
+
+  const historyRef = useRef<string[]>([]);
+  const historyIndexRef = useRef<number>(-1);
+  const isRestoringRef = useRef<boolean>(false);
+  const isInitializingRef = useRef<boolean>(false);
+  const clipboardRef = useRef<FabricObject | null>(null);
+  const pasteOffsetRef = useRef<number>(20);
 
   const dims = getLogicalSize(aspect);
-  const effectiveBg = composedBgHex ?? canvasBgHex ?? style.paperHex;
+  const dimsRef = useRef(dims);
+  dimsRef.current = dims;
+  const prevDimsRef = useRef(dims);
+  const copyRef = useRef(copy);
+  copyRef.current = copy;
+  const accentRef = useRef(accentHex);
+  accentRef.current = accentHex;
+  const styleRef = useRef(style);
+  styleRef.current = style;
+  const bgHexRef = useRef(composedBgHex ?? canvasBgHex ?? style.paperHex);
+  bgHexRef.current = composedBgHex ?? canvasBgHex ?? style.paperHex;
 
-  // Initialize Fabric canvas when aspect ratio changes
+  const notifyHistory = () => {
+    historyCbRef.current?.({
+      canUndo: historyIndexRef.current > 0,
+      canRedo: historyIndexRef.current < historyRef.current.length - 1,
+    });
+  };
+
+  const pushSnapshot = (reset = false) => {
+    const canvas = fabricRef.current;
+    if (!canvas || isRestoringRef.current) return;
+    const serialized = JSON.stringify(canvas.toJSON());
+    if (reset) {
+      historyRef.current = [serialized];
+      historyIndexRef.current = 0;
+      notifyHistory();
+      return;
+    }
+    if (historyRef.current[historyIndexRef.current] === serialized) return;
+    const next = historyRef.current.slice(0, historyIndexRef.current + 1);
+    next.push(serialized);
+    if (next.length > 40) {
+      next.shift();
+    }
+    historyRef.current = next;
+    historyIndexRef.current = next.length - 1;
+    notifyHistory();
+  };
+
+  const restoreHistoryAt = async (index: number) => {
+    const canvas = fabricRef.current;
+    const raw = historyRef.current[index];
+    if (!canvas || !raw) return;
+    isRestoringRef.current = true;
+    try {
+      await canvas.loadFromJSON(JSON.parse(raw));
+      canvas.requestRenderAll();
+      historyIndexRef.current = index;
+      const objs = canvas.getObjects();
+      bgImageRef.current =
+        (objs.find((o) => o.type === "image") as FabricImage | undefined) ??
+        null;
+      selectionCbRef.current?.(extractSelectionInfo(canvas));
+      notifyHistory();
+    } catch {
+      // Ignore corrupt snapshot safely
+    } finally {
+      isRestoringRef.current = false;
+    }
+  };
+
+  const performCopy = async () => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const active = canvas.getActiveObject();
+    if (!active) return;
+    try {
+      clipboardRef.current = await active.clone();
+      pasteOffsetRef.current = 20;
+    } catch {
+      // Ignore uncloneable object
+    }
+  };
+
+  const performPaste = async () => {
+    const canvas = fabricRef.current;
+    const clip = clipboardRef.current;
+    if (!canvas || !clip) return;
+    try {
+      const cloned = await clip.clone();
+      const offset = pasteOffsetRef.current;
+      pasteOffsetRef.current = (offset % 100) + 20;
+      canvas.discardActiveObject();
+      cloned.set({
+        left: (cloned.left ?? dimsRef.current.width / 2) + offset,
+        top: (cloned.top ?? dimsRef.current.height / 2) + offset,
+        evented: true,
+      });
+      if (cloned.type === "activeselection") {
+        const group = cloned as Group;
+        group.canvas = canvas;
+        for (const child of group.getObjects()) {
+          canvas.add(child);
+        }
+        group.setCoords();
+      } else {
+        canvas.add(cloned);
+      }
+      canvas.setActiveObject(cloned);
+      canvas.requestRenderAll();
+      selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot();
+    } catch {
+      // Ignore paste error
+    }
+  };
+
+  // Initialize Fabric canvas ONCE on mount (never wipe on aspect change!)
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -334,10 +455,13 @@ export function FabricPosterCanvas({
     const canvasEl = document.createElement("canvas");
     host.appendChild(canvasEl);
 
+    const startDims = dimsRef.current;
+    prevDimsRef.current = startDims;
+
     const canvas = new Canvas(canvasEl, {
-      width: dims.width,
-      height: dims.height,
-      backgroundColor: effectiveBg,
+      width: startDims.width,
+      height: startDims.height,
+      backgroundColor: bgHexRef.current,
       preserveObjectStacking: true,
     });
 
@@ -345,7 +469,7 @@ export function FabricPosterCanvas({
     if (wrapper) {
       wrapper.style.width = "100%";
       wrapper.style.height = "auto";
-      wrapper.style.aspectRatio = `${dims.width} / ${dims.height}`;
+      wrapper.style.aspectRatio = `${startDims.width} / ${startDims.height}`;
     }
     canvas.lowerCanvasEl.style.width = "100%";
     canvas.lowerCanvasEl.style.height = "100%";
@@ -355,9 +479,18 @@ export function FabricPosterCanvas({
     const syncSelection = () => {
       selectionCbRef.current?.(extractSelectionInfo(canvas));
     };
+    const handleMutation = () => {
+      if (isInitializingRef.current || isRestoringRef.current) return;
+      pushSnapshot();
+    };
+
     canvas.on("selection:created", syncSelection);
     canvas.on("selection:updated", syncSelection);
     canvas.on("selection:cleared", syncSelection);
+    canvas.on("object:added", handleMutation);
+    canvas.on("object:modified", handleMutation);
+    canvas.on("object:removed", handleMutation);
+    canvas.on("text:changed", handleMutation);
 
     fabricRef.current = canvas;
 
@@ -367,7 +500,146 @@ export function FabricPosterCanvas({
       bgImageRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dims.width, dims.height]);
+  }, []);
+
+  // Rescale & reposition ALL existing layers cleanly when aspect ratio changes
+  useEffect(() => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const prev = prevDimsRef.current;
+    if (prev.width === dims.width && prev.height === dims.height) return;
+
+    const scaleX = dims.width / prev.width;
+    const scaleY = dims.height / prev.height;
+    const uniformScale = Math.min(scaleX, scaleY);
+
+    canvas.setDimensions({ width: dims.width, height: dims.height });
+    if (canvas.wrapperEl) {
+      canvas.wrapperEl.style.aspectRatio = `${dims.width} / ${dims.height}`;
+    }
+
+    if (canvas.backgroundImage instanceof FabricImage) {
+      const bgImg = canvas.backgroundImage;
+      const bw = bgImg.width || 1;
+      const bh = bgImg.height || 1;
+      const coverScale = Math.max(dims.width / bw, dims.height / bh);
+      bgImg.set({
+        left: dims.width / 2,
+        top: dims.height / 2,
+        originX: "center",
+        originY: "center",
+        scaleX: coverScale,
+        scaleY: coverScale,
+      });
+      bgImg.setCoords();
+    }
+
+    for (const obj of canvas.getObjects()) {
+      const isFullBg =
+        obj === bgImageRef.current &&
+        obj instanceof FabricImage &&
+        !isCutout &&
+        (obj.width || 0) * (obj.scaleX || 1) >= prev.width * 0.92 &&
+        (obj.height || 0) * (obj.scaleY || 1) >= prev.height * 0.92;
+
+      if (isFullBg && obj instanceof FabricImage) {
+        const iw = obj.width || 1;
+        const ih = obj.height || 1;
+        const cover = Math.max(dims.width / iw, dims.height / ih);
+        obj.set({
+          left: dims.width / 2,
+          top: dims.height / 2,
+          originX: "center",
+          originY: "center",
+          scaleX: cover,
+          scaleY: cover,
+        });
+      } else {
+        obj.set({
+          left: (obj.left ?? 0) * scaleX,
+          top: (obj.top ?? 0) * scaleY,
+          scaleX: (obj.scaleX ?? 1) * uniformScale,
+          scaleY: (obj.scaleY ?? 1) * uniformScale,
+        });
+      }
+      obj.setCoords();
+    }
+
+    prevDimsRef.current = dims;
+    canvas.requestRenderAll();
+    pushSnapshot();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dims.width, dims.height, isCutout]);
+
+  // Keyboard shortcuts: Ctrl/Cmd+Z (Undo), Ctrl/Cmd+Shift+Z or Y (Redo), C (Copy), V (Paste), Del
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      const canvas = fabricRef.current;
+      if (!canvas) return;
+      const active = canvas.getActiveObject();
+      if (active && "isEditing" in active && active.isEditing) {
+        return;
+      }
+
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+
+      if (mod && key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        if (historyIndexRef.current > 0) {
+          void restoreHistoryAt(historyIndexRef.current - 1);
+        }
+        return;
+      }
+
+      if ((mod && key === "z" && e.shiftKey) || (mod && key === "y")) {
+        e.preventDefault();
+        if (historyIndexRef.current < historyRef.current.length - 1) {
+          void restoreHistoryAt(historyIndexRef.current + 1);
+        }
+        return;
+      }
+
+      if (mod && key === "c") {
+        if (active) {
+          e.preventDefault();
+          void performCopy();
+        }
+        return;
+      }
+
+      if (mod && key === "v") {
+        if (clipboardRef.current) {
+          e.preventDefault();
+          void performPaste();
+        }
+        return;
+      }
+
+      if ((e.key === "Delete" || e.key === "Backspace") && active) {
+        e.preventDefault();
+        canvas.remove(active);
+        canvas.discardActiveObject();
+        canvas.requestRenderAll();
+        selectionCbRef.current?.(extractSelectionInfo(canvas));
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Dynamically update canvas backdrop color without wiping added layers
   useEffect(() => {
@@ -379,26 +651,34 @@ export function FabricPosterCanvas({
     }
   }, [canvasBgHex, composedBgHex, style.paperHex]);
 
-  // Populate initial layers from composed vector layers OR image + style typography
+  // Populate initial layers ONLY when seed content changes (NOT on aspect change!)
   useEffect(() => {
     const canvas = fabricRef.current;
     if (!canvas) return;
     let cancelled = false;
+    isInitializingRef.current = true;
+
+    const currentDims = dimsRef.current;
+    const currentStyle = styleRef.current;
+    const currentCopy = copyRef.current;
+    const currentAccent = accentRef.current;
 
     if (composedLayers && composedLayers.length > 0) {
       addComposedLayersToCanvas(
         canvas,
         composedLayers,
-        composedBgHex ?? canvasBgHex ?? style.paperHex
+        composedBgHex ?? bgHexRef.current
       );
+      isInitializingRef.current = false;
       selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot(true);
       return;
     }
 
     const buildLayers = async () => {
       canvas.clear();
       canvas.backgroundImage = undefined;
-      canvas.backgroundColor = canvasBgHex ?? style.paperHex;
+      canvas.backgroundColor = bgHexRef.current;
 
       try {
         const img = await FabricImage.fromURL(imageSrc, {
@@ -410,12 +690,12 @@ export function FabricPosterCanvas({
 
         if (isCutout) {
           const scale = Math.min(
-            (dims.width * 0.82) / iw,
-            (dims.height * 0.78) / ih
+            (currentDims.width * 0.82) / iw,
+            (currentDims.height * 0.78) / ih
           );
           img.set({
-            left: dims.width / 2,
-            top: Math.round(dims.height * 0.56),
+            left: currentDims.width / 2,
+            top: Math.round(currentDims.height * 0.56),
             originX: "center",
             originY: "center",
             scaleX: scale,
@@ -424,22 +704,23 @@ export function FabricPosterCanvas({
           });
         } else {
           const pad =
-            style.id === "film-grain-action" || style.id === "die-cut-sticker"
+            currentStyle.id === "film-grain-action" ||
+            currentStyle.id === "die-cut-sticker"
               ? 36
               : 0;
-          const targetW = dims.width - pad * 2;
+          const targetW = currentDims.width - pad * 2;
           const targetH =
-            style.id === "film-grain-action"
-              ? Math.round(dims.height * 0.68)
-              : dims.height - pad * 2;
+            currentStyle.id === "film-grain-action"
+              ? Math.round(currentDims.height * 0.68)
+              : currentDims.height - pad * 2;
           const scale = Math.max(targetW / iw, targetH / ih);
 
           img.set({
-            left: dims.width / 2,
+            left: currentDims.width / 2,
             top:
-              style.id === "film-grain-action"
-                ? Math.round(dims.height * 0.54)
-                : dims.height / 2,
+              currentStyle.id === "film-grain-action"
+                ? Math.round(currentDims.height * 0.54)
+                : currentDims.height / 2,
             originX: "center",
             originY: "center",
             scaleX: scale,
@@ -456,9 +737,9 @@ export function FabricPosterCanvas({
       if (cancelled) return;
 
       if (showTypography) {
-        if (style.id === "film-grain-action") {
+        if (currentStyle.id === "film-grain-action") {
           const starburst = new Polygon(createStarburstPoints(44, 12, 12), {
-            left: dims.width - 78,
+            left: currentDims.width - 78,
             top: 86,
             originX: "center",
             originY: "center",
@@ -467,83 +748,100 @@ export function FabricPosterCanvas({
           canvas.add(starburst);
         }
 
-        if (style.id === "swiss-manifesto") {
+        if (currentStyle.id === "swiss-manifesto") {
           const bar = new Rect({
             left: 44,
-            top: Math.round(dims.height * 0.44),
-            width: Math.round(dims.width * 0.52),
+            top: Math.round(currentDims.height * 0.44),
+            width: Math.round(currentDims.width * 0.52),
             height: 46,
-            fill: accentHex,
+            fill: currentAccent,
             rx: 4,
             ry: 4,
           });
           canvas.add(bar);
         }
 
-        const headlineText = new IText(copy.headline.toUpperCase() || "DROPFRAME", {
-          left: dims.width / 2,
-          top:
-            style.id === "die-cut-sticker"
-              ? Math.round(dims.height * 0.72)
-              : 84,
-          originX: "center",
-          originY: "center",
-          fontFamily:
-            style.id === "y2k-pixel-pop"
-              ? "Silkscreen, monospace"
-              : "Anton, Space Grotesk, sans-serif",
-          fontSize: style.id === "y2k-pixel-pop" ? 44 : 64,
-          fontWeight: "bold",
-          fill:
-            style.id === "brutalist-glitch" || style.id === "streetwear-anime"
-              ? "#FFFFFF"
-              : accentHex,
-          stroke: style.id === "streetwear-anime" ? "#121210" : undefined,
-          strokeWidth: style.id === "streetwear-anime" ? 4 : 0,
-          textAlign: "center",
-        });
+        const headlineText = new IText(
+          currentCopy.headline.toUpperCase() || "DROPFRAME",
+          {
+            left: currentDims.width / 2,
+            top:
+              currentStyle.id === "die-cut-sticker"
+                ? Math.round(currentDims.height * 0.72)
+                : 84,
+            originX: "center",
+            originY: "center",
+            fontFamily:
+              currentStyle.id === "y2k-pixel-pop"
+                ? "Silkscreen, monospace"
+                : "Anton, Space Grotesk, sans-serif",
+            fontSize: currentStyle.id === "y2k-pixel-pop" ? 44 : 64,
+            fontWeight: "bold",
+            fill:
+              currentStyle.id === "brutalist-glitch" ||
+              currentStyle.id === "streetwear-anime"
+                ? "#FFFFFF"
+                : currentAccent,
+            stroke:
+              currentStyle.id === "streetwear-anime" ? "#121210" : undefined,
+            strokeWidth: currentStyle.id === "streetwear-anime" ? 4 : 0,
+            textAlign: "center",
+          }
+        );
 
-        const sublineText = new IText(copy.subline.toUpperCase() || "EDITION", {
-          left: dims.width / 2,
-          top:
-            style.id === "die-cut-sticker"
-              ? Math.round(dims.height * 0.82)
-              : 146,
-          originX: "center",
-          originY: "center",
-          fontFamily: "IBM Plex Mono, monospace",
-          fontSize: 18,
-          fontWeight: "bold",
-          fill: style.id === "brutalist-glitch" ? "#F5F3EE" : style.inkHex,
-          backgroundColor:
-            style.id === "die-cut-sticker" ? accentHex : undefined,
-          padding: 6,
-        });
+        const sublineText = new IText(
+          currentCopy.subline.toUpperCase() || "EDITION",
+          {
+            left: currentDims.width / 2,
+            top:
+              currentStyle.id === "die-cut-sticker"
+                ? Math.round(currentDims.height * 0.82)
+                : 146,
+            originX: "center",
+            originY: "center",
+            fontFamily: "IBM Plex Mono, monospace",
+            fontSize: 18,
+            fontWeight: "bold",
+            fill:
+              currentStyle.id === "brutalist-glitch"
+                ? "#F5F3EE"
+                : currentStyle.inkHex,
+            backgroundColor:
+              currentStyle.id === "die-cut-sticker" ? currentAccent : undefined,
+            padding: 6,
+          }
+        );
 
-        const stampText = new IText(copy.stamp.toUpperCase() || "'26", {
-          left: dims.width - 56,
-          top: dims.height - 46,
+        const stampText = new IText(currentCopy.stamp.toUpperCase() || "'26", {
+          left: currentDims.width - 56,
+          top: currentDims.height - 46,
           originX: "right",
           originY: "center",
           fontFamily: "IBM Plex Mono, monospace",
           fontSize: 20,
           fontWeight: "bold",
-          fill: style.id === "brutalist-glitch" ? "#F5F3EE" : style.inkHex,
+          fill:
+            currentStyle.id === "brutalist-glitch"
+              ? "#F5F3EE"
+              : currentStyle.inkHex,
         });
 
         canvas.add(headlineText, sublineText, stampText);
       }
 
+      isInitializingRef.current = false;
       canvas.requestRenderAll();
+      pushSnapshot(true);
     };
 
     void buildLayers();
 
     return () => {
       cancelled = true;
+      isInitializingRef.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imageSrc, style, aspect, accentHex, isCutout, composedLayers, composedBgHex, showTypography, copy.headline, copy.subline, copy.stamp, dims.width, dims.height]);
+  }, [imageSrc, style.id, isCutout, composedLayers, composedBgHex, showTypography]);
 
   useImperativeHandle(editorRef, () => ({
     addText: (label = "NEW TEXT", fontFamily = "Space Grotesk, sans-serif") => {
@@ -771,6 +1069,7 @@ export function FabricPosterCanvas({
         canvas.backgroundImage = undefined;
         canvas.backgroundColor = bg.solidHex ?? "#F7F6F2";
         canvas.requestRenderAll();
+        pushSnapshot();
         return;
       }
 
@@ -790,6 +1089,7 @@ export function FabricPosterCanvas({
           colorStops: bg.gradientStops,
         });
         canvas.requestRenderAll();
+        pushSnapshot();
         return;
       }
 
@@ -814,10 +1114,12 @@ export function FabricPosterCanvas({
           });
           canvas.backgroundImage = img;
           canvas.requestRenderAll();
+          pushSnapshot();
         } catch {
           canvas.backgroundImage = undefined;
           canvas.backgroundColor = bg.solidHex ?? "#F7F6F2";
           canvas.requestRenderAll();
+          pushSnapshot();
         }
       }
     },
@@ -825,8 +1127,11 @@ export function FabricPosterCanvas({
     loadComposedLayers: (layers, bgHex) => {
       const canvas = fabricRef.current;
       if (!canvas) return;
+      isInitializingRef.current = true;
       addComposedLayersToCanvas(canvas, layers, bgHex);
+      isInitializingRef.current = false;
       selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot();
     },
 
     replaceSelectedColor: (oldHex: string, newHex: string) => {
@@ -837,6 +1142,7 @@ export function FabricPosterCanvas({
       replaceColorOnObject(active, oldHex.toUpperCase(), newHex);
       canvas.requestRenderAll();
       selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot();
     },
 
     addBadge: (kind) => {
@@ -898,6 +1204,7 @@ export function FabricPosterCanvas({
         await target.setSrc(cutoutUrl, { crossOrigin: "anonymous" });
         target.setCoords();
         canvas.requestRenderAll();
+        pushSnapshot();
       } catch {
         // Gracefully ignore CORS/taint errors
       }
@@ -921,6 +1228,7 @@ export function FabricPosterCanvas({
       });
       canvas.requestRenderAll();
       selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot();
     },
 
     setSelectedOutline: ({ enabled, color, width }) => {
@@ -939,6 +1247,7 @@ export function FabricPosterCanvas({
       });
       canvas.requestRenderAll();
       selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot();
     },
 
     setSelectedGlow: ({ enabled, color, blur }) => {
@@ -960,6 +1269,7 @@ export function FabricPosterCanvas({
         active.set("shadow", null);
       }
       canvas.requestRenderAll();
+      pushSnapshot();
     },
 
     setSelectedShadow: (mode, color) => {
@@ -991,6 +1301,7 @@ export function FabricPosterCanvas({
         active.set("shadow", null);
       }
       canvas.requestRenderAll();
+      pushSnapshot();
     },
 
     setSelectedOpacity: (opacity: number) => {
@@ -1001,6 +1312,7 @@ export function FabricPosterCanvas({
       active.set("opacity", Math.max(0.1, Math.min(1, opacity)));
       canvas.requestRenderAll();
       selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot();
     },
 
     deleteSelected: () => {
@@ -1022,6 +1334,7 @@ export function FabricPosterCanvas({
       if (active) {
         canvas.bringObjectForward(active);
         canvas.requestRenderAll();
+        pushSnapshot();
       }
     },
 
@@ -1032,6 +1345,7 @@ export function FabricPosterCanvas({
       if (active) {
         canvas.sendObjectBackwards(active);
         canvas.requestRenderAll();
+        pushSnapshot();
       }
     },
 
@@ -1043,6 +1357,27 @@ export function FabricPosterCanvas({
       active.set("fill", hex);
       canvas.requestRenderAll();
       selectionCbRef.current?.(extractSelectionInfo(canvas));
+      pushSnapshot();
+    },
+
+    undo: async () => {
+      if (historyIndexRef.current > 0) {
+        await restoreHistoryAt(historyIndexRef.current - 1);
+      }
+    },
+
+    redo: async () => {
+      if (historyIndexRef.current < historyRef.current.length - 1) {
+        await restoreHistoryAt(historyIndexRef.current + 1);
+      }
+    },
+
+    copySelected: async () => {
+      await performCopy();
+    },
+
+    pasteClipboard: async () => {
+      await performPaste();
     },
 
     exportDataUrl: (format = "png") => {

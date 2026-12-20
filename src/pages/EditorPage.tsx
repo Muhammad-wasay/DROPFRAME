@@ -5,11 +5,14 @@ import {
   ArrowUp,
   Bookmark,
   Check,
+  ClipboardPaste,
+  Copy,
   Download,
   Hexagon,
   Image as ImageIcon,
   LayoutTemplate,
   Palette,
+  Redo2,
   Scissors,
   Search,
   Shapes,
@@ -17,6 +20,7 @@ import {
   Sparkles,
   Trash2,
   Type,
+  Undo2,
   Wand2,
   X,
 } from "lucide-react";
@@ -168,6 +172,10 @@ export function EditorPage({
     strokeWidth: 0,
     opacity: 1,
   });
+  const [historyState, setHistoryState] = useState<{
+    canUndo: boolean;
+    canRedo: boolean;
+  }>({ canUndo: false, canRedo: false });
 
   const [outlineEnabled, setOutlineEnabled] = useState<boolean>(false);
   const [outlineColor, setOutlineColor] = useState<string>("#121210");
@@ -307,6 +315,37 @@ export function EditorPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="group"
+              aria-label="History controls"
+              className="inline-flex items-center gap-0.5 rounded-full border border-rule-2 bg-paper p-0.5"
+            >
+              <button
+                type="button"
+                disabled={!historyState.canUndo}
+                onClick={() => {
+                  void editorRef.current?.undo();
+                }}
+                title="Undo (Ctrl+Z)"
+                aria-label="Undo last action"
+                className="inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-ink-2 transition-colors hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <Undo2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={!historyState.canRedo}
+                onClick={() => {
+                  void editorRef.current?.redo();
+                }}
+                title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
+                aria-label="Redo last undone action"
+                className="inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-ink-2 transition-colors hover:bg-paper-3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <Redo2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             <div
               role="group"
               aria-label="Poster aspect ratio"
@@ -1164,6 +1203,28 @@ export function EditorPage({
               >
                 <ArrowDown className="h-3.5 w-3.5" />
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void editorRef.current?.copySelected();
+                }}
+                title="Copy (Ctrl+C)"
+                aria-label="Copy selected layer"
+                className="cursor-pointer rounded-full p-1.5 text-ink transition-colors hover:bg-paper-3"
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void editorRef.current?.pasteClipboard();
+                }}
+                title="Paste (Ctrl+V)"
+                aria-label="Paste copied layer"
+                className="cursor-pointer rounded-full p-1.5 text-ink transition-colors hover:bg-paper-3"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" />
+              </button>
               <div className="h-4 w-px bg-rule-2" aria-hidden="true" />
               <button
                 type="button"
@@ -1251,7 +1312,7 @@ export function EditorPage({
           ) : (
             <p className="text-center text-xs text-ink-2">
               Click any layer to drag, resize, or recolor · Double-click text to
-              edit
+              edit · Ctrl+Z undo · Ctrl+C / Ctrl+V copy &amp; paste
             </p>
           )}
 
@@ -1276,6 +1337,7 @@ export function EditorPage({
               composedBgHex={seed.composedBgHex}
               showTypography={showTypography}
               onSelectionChange={setSelection}
+              onHistoryChange={setHistoryState}
             />
           </div>
         </section>
